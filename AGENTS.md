@@ -1,6 +1,6 @@
 # SkinMatch AI 작업 규칙
 
-1. 작업 전에 [README](README.md), [PRD](docs/PRD.md), 관련 [기능 명세](docs/FUNCTIONAL_SPECIFICATION.md), [데이터 형식](docs/DATA_FORMAT.md)과 [화면 명세](docs/UI_SPEC.md)를 읽습니다. Issue의 기능 ID, 작업자 역할, 허용 파일, 입력과 완료 조건을 확인합니다.
+1. 작업 전에 [README](README.md), [PRD](docs/PRD.md), 관련 [기능 명세](docs/FUNCTIONAL_SPECIFICATION.md), [데이터 형식](docs/DATA_FORMAT.md)과 [화면 명세](docs/UI_SPEC.md)를 읽습니다. Issue의 기능 ID, 작업자 역할, 허용 파일, 입력과 완료 조건을 확인합니다. [결정 기록](docs/DECISIONS.md)에서 해당 기능의 선행 합의와 미결 사항을 확인합니다.
 2. 사용자 의도와 성공 조건을 구체화합니다. 필요한 Context는 관련 파일, 합의, 재현 절차와 실제 결과입니다. 정보가 부족하거나 서로 모순되면 질문하고, 확인한 근거를 밝힙니다.
 3. 코드 수정 전에 구현 순서, 변경 파일, 확인 방법을 제시하고 사용자 승인 후 진행합니다. 구현 대안이 결과에 영향을 주면 난이도, 연동 영향, 검증 방법을 비교해 사용자가 선택할 수 있게 합니다.
 4. 담당 범위 내에서 작업합니다. 다른 담당자의 파일과 공통 계약은 관련 담당자 합의와 사용자 승인 후 변경합니다. 불필요한 리팩터링, 승인되지 않은 라이브러리 설치, 제안서 범위 밖 기능 추가를 금지합니다.
