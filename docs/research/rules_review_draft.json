@@ -1,0 +1,32 @@
+[
+  {
+    "pair": [
+      "retinol",
+      "salicylic-acid"
+    ],
+    "level": "caution",
+    "reason": "두 제품을 함께 사용하면 피부가 건조해지거나 자극을 느낄 수 있습니다.",
+    "fix": "두 제품을 모두 쓸 수 있는 경우 제품 표시를 따르면서 살리실산 제품은 아침, 레티놀 제품은 저녁으로 나누는 방법을 고려하세요.",
+    "source": "Cleveland Clinic, Retinol | Retinol and salicylic acid | https://my.clevelandclinic.org/health/treatments/23293-retinol | 선택적 시간대 분리 예. 국내 살리실산 제품의 허용 용도와 씻어내는 지침을 우선한다."
+  },
+  {
+    "pair": [
+      "glycolic-acid",
+      "retinol"
+    ],
+    "level": "caution",
+    "reason": "레티놀 제품과 글라이콜릭산 제품을 겹쳐 사용하면 피부가 자극을 느낄 수 있습니다.",
+    "fix": "두 제품의 사용법을 확인하고, 두 성분을 쓰려면 서로 다른 날에 사용하는 방법을 고려하세요.",
+    "source": "Cleveland Clinic, Retinol | Retinol and glycolic acid | https://my.clevelandclinic.org/health/treatments/23293-retinol | 서로 다른 날을 쓰는 권장 선택지. 최소 간격이나 의무 요일로 사용하지 않는다."
+  },
+  {
+    "pair": [
+      "glycolic-acid",
+      "salicylic-acid"
+    ],
+    "level": "caution",
+    "reason": "글라이콜릭산을 처음 사용하는 단계에서는 살리실산 등 다른 각질 제거제와 겹쳐 사용할 경우 과도한 자극이 발생할 수 있습니다.",
+    "fix": "글라이콜릭산을 처음 사용하는 기간에는 살리실산 각질 제거 제품과 겹쳐 사용하는 것을 피하는 방법을 고려하세요. 이후 사용 여부는 제품별 사용 지침과 피부 반응을 확인하세요.",
+    "source": "Cleveland Clinic, Glycolic Acid: Benefits for Skin and How To Use | 도입 시 병용 안내 | https://health.clevelandclinic.org/glycolic-acid | 새 제품 도입기에 한정된 참고 안내. 현재 입력으로 사용 시작 시점이나 적응 여부를 확인할 수 없다. 자동 루틴 배치 금지 제약으로 사용하지 않는다. 시술용 복합 제형의 결과는 가정용 제품 병용에 적용하지 않는다."
+  }
+]

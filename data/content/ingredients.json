@@ -1,0 +1,363 @@
+[
+  {
+    "id": "glycerin",
+    "name": "글리세린",
+    "category": "보습·장벽",
+    "aliases": [
+      "Glycerin",
+      "Glycerol",
+      "글리세롤"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "dry": {
+        "status": "recommended",
+        "reason": "글리세롤 함유 외용 제형은 건조 피부의 각질층 수분과 장벽 기능 개선에 도움이 될 수 있습니다. 효과는 제형에 따라 달라질 수 있습니다.",
+        "source": "Br J Dermatol, Glycerol and the skin: holistic approach to its origin and functions (2008), https://pubmed.ncbi.nlm.nih.gov/18510666/ | 초록, 글리세롤 함유 외용 제형"
+      },
+      "oily": {
+        "status": "recommended",
+        "reason": "가벼운 무유분 보습제의 글리세린은 지성 피부의 보습 관리에 도움이 될 수 있습니다. 제형 전체에 따라 사용감은 달라질 수 있습니다.",
+        "source": "StatPearls, Moisturizers | Oily Skin | https://www.ncbi.nlm.nih.gov/sites/books/NBK545171/"
+      },
+      "combination": {
+        "status": "recommended",
+        "reason": "글리세린 같은 습윤제를 포함한 가벼운 보습제는 복합성 피부의 건조 부위 관리에 도움이 될 수 있습니다.",
+        "source": "StatPearls, Moisturizers | Combination Skin | https://www.ncbi.nlm.nih.gov/sites/books/NBK545171/"
+      }
+    }
+  },
+  {
+    "id": "hyaluronic-acid",
+    "name": "히알루론산",
+    "category": "보습·장벽",
+    "aliases": [
+      "Hyaluronic Acid",
+      "Hyaluronan",
+      "하이알루로닉애씨드",
+      "히알루로난"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "dry": {
+        "status": "recommended",
+        "reason": "히알루론산이 든 보습제는 건조 피부 관리에 도움이 될 수 있습니다. 보습 효과는 분자량과 제형에 따라 달라질 수 있습니다.",
+        "source": "AAD, How to pick the right moisturizer for your skin, https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer | 건성 보습제 선택 안내. Biomolecules (2025) https://doi.org/10.3390/biom15121656 | Table 2 [91], [98]."
+      },
+      "oily": {
+        "status": "recommended",
+        "reason": "히알루론산이 들어간 가벼운 보습제는 지성 피부의 수분 관리에 도움이 될 수 있습니다.",
+        "source": "StatPearls, Moisturizers | Oily Skin / AAD, Facial masks and skin care | https://www.ncbi.nlm.nih.gov/sites/books/NBK545171/ | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/facial-masks-and-skin-care"
+      }
+    }
+  },
+  {
+    "id": "ceramide-np",
+    "name": "세라마이드 NP",
+    "category": "보습·장벽",
+    "aliases": [
+      "Ceramide NP",
+      "Ceramide 3",
+      "세라마이드엔피",
+      "세라마이드 3"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "squalane",
+    "name": "스쿠알란",
+    "category": "보습·장벽",
+    "aliases": [
+      "Squalane"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "urea",
+    "name": "우레아",
+    "category": "보습·장벽",
+    "aliases": [
+      "Urea",
+      "Carbamide",
+      "카바마이드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "panthenol",
+    "name": "판테놀",
+    "category": "진정",
+    "aliases": [
+      "Panthenol"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "allantoin",
+    "name": "알란토인",
+    "category": "진정",
+    "aliases": [
+      "Allantoin"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "madecassoside",
+    "name": "마데카소사이드",
+    "category": "진정",
+    "aliases": [
+      "Madecassoside"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "zinc-pca",
+    "name": "징크피씨에이",
+    "category": "기타",
+    "aliases": [
+      "Zinc PCA"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "salicylic-acid",
+    "name": "살리실산",
+    "category": "각질 제거",
+    "aliases": [
+      "Salicylic Acid",
+      "살리실릭애씨드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "glycolic-acid",
+    "name": "글라이콜릭산",
+    "category": "각질 제거",
+    "aliases": [
+      "Glycolic Acid",
+      "글라이콜릭애씨드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "lactic-acid",
+    "name": "락틱산",
+    "category": "각질 제거",
+    "aliases": [
+      "Lactic Acid",
+      "락틱애씨드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "mandelic-acid",
+    "name": "만델릭산",
+    "category": "각질 제거",
+    "aliases": [
+      "Mandelic Acid",
+      "만델릭애씨드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "gluconolactone",
+    "name": "글루코노락톤",
+    "category": "각질 제거",
+    "aliases": [
+      "Gluconolactone"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "niacinamide",
+    "name": "나이아신아마이드",
+    "category": "피부 톤 관리",
+    "aliases": [
+      "Niacinamide",
+      "Nicotinamide"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "oily": {
+        "status": "recommended",
+        "reason": "나이아신아마이드를 함유한 외용 보습제는 지성 피부의 피지 관리에 도움이 될 수 있습니다. 2% 제형 연구에서 집단별로 개선된 피지 지표가 달랐습니다.",
+        "source": "J Cosmet Laser Ther, The effect of 2% niacinamide on facial sebum production (2006), https://doi.org/10.1080/14764170600717704 | 초록, 2% 보습제 및 집단별 피지 지표. Oily Skin: A review of Treatment Options (2017), https://pmc.ncbi.nlm.nih.gov/articles/PMC5605215/."
+      }
+    }
+  },
+  {
+    "id": "alpha-arbutin",
+    "name": "알파-알부틴",
+    "category": "피부 톤 관리",
+    "aliases": [
+      "Alpha-Arbutin",
+      "알파알부틴"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "tranexamic-acid",
+    "name": "트라넥사믹애씨드",
+    "category": "피부 톤 관리",
+    "aliases": [
+      "Tranexamic Acid",
+      "트라넥사믹산"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "ascorbic-acid",
+    "name": "아스코르브산",
+    "category": "항산화",
+    "aliases": [
+      "Ascorbic Acid",
+      "L-Ascorbic Acid",
+      "아스코빅애씨드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "tocopherol",
+    "name": "토코페롤",
+    "category": "항산화",
+    "aliases": [
+      "Tocopherol"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "ferulic-acid",
+    "name": "페룰산",
+    "category": "항산화",
+    "aliases": [
+      "Ferulic Acid",
+      "페룰릭애씨드"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "retinol",
+    "name": "레티놀",
+    "category": "주름 관리",
+    "aliases": [
+      "Retinol"
+    ],
+    "preferred_times": [
+      {
+        "time": "pm",
+        "source": "AAD, Retinoid or retinol? (2021), https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol | Is a retinoid the right choice? 외용 레티노이드 저녁 사용 안내. 개별 제품 지시 우선."
+      }
+    ],
+    "skin_fit": {}
+  },
+  {
+    "id": "retinal",
+    "name": "레틴알",
+    "category": "주름 관리",
+    "aliases": [
+      "Retinal",
+      "Retinaldehyde",
+      "레티날"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "adenosine",
+    "name": "아데노신",
+    "category": "주름 관리",
+    "aliases": [
+      "Adenosine"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "zinc-oxide",
+    "name": "징크옥사이드",
+    "category": "자외선 차단",
+    "aliases": [
+      "Zinc Oxide",
+      "산화아연"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "titanium-dioxide",
+    "name": "티타늄디옥사이드",
+    "category": "자외선 차단",
+    "aliases": [
+      "Titanium Dioxide",
+      "이산화티타늄"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "dimethicone",
+    "name": "다이메티콘",
+    "category": "보습·장벽",
+    "aliases": [
+      "Dimethicone",
+      "디메치콘"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "combination": {
+        "status": "recommended",
+        "reason": "다이메티콘을 포함한 가벼운 보습제는 복합성 피부의 건조 부위에서 수분 손실을 줄이는 데 도움이 될 수 있습니다.",
+        "source": "StatPearls, Moisturizers | Combination Skin / DermNet, Barrier cream | https://www.ncbi.nlm.nih.gov/sites/books/NBK545171/ | https://dermnetnz.org/topics/barrier-cream"
+      }
+    }
+  },
+  {
+    "id": "colloidal-oatmeal",
+    "name": "콜로이달오트밀",
+    "category": "진정",
+    "aliases": [
+      "Colloidal Oatmeal",
+      "콜로이드 오트밀"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "dry": {
+        "status": "recommended",
+        "reason": "콜로이달오트밀이 든 보습제는 건조 피부의 보습 관리에 도움이 될 수 있습니다.",
+        "source": "Clin Cosmet Investig Dermatol, Safety and efficacy of personal care products containing colloidal oatmeal / J Drugs Dermatol, Anti-inflammatory activities of colloidal oatmeal | https://pubmed.ncbi.nlm.nih.gov/23204849/ | https://pubmed.ncbi.nlm.nih.gov/25607907/"
+      },
+      "sensitive": {
+        "status": "recommended",
+        "reason": "콜로이달오트밀이 든 보습제는 민감성 피부에서 건조함과 자극으로 인한 불편을 관리하는 데 도움이 될 수 있습니다.",
+        "source": "AAD, Facial masks and skin care / Spectrum of sensitive skin in India, §3.8.1.2 | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/facial-masks-and-skin-care | https://pmc.ncbi.nlm.nih.gov/articles/PMC12419229/"
+      }
+    }
+  },
+  {
+    "id": "sodium-hyaluronate",
+    "name": "소듐하이알루로네이트",
+    "category": "보습·장벽",
+    "aliases": [
+      "Sodium Hyaluronate"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  }
+]
