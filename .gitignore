@@ -221,3 +221,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local course reference materials
+/reference/
+# SkinMatch local workspace and private artifacts
+/.idea/
+/.vscode/
+/.antigravity/
+.DS_Store
+Thumbs.db
+Desktop.ini
+/data/save/*
+!/data/save/.gitkeep
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+/.aws/
+/private/
+/prompt_logs/
+/submission/
