@@ -53,7 +53,16 @@
 | `Placement` | `days: list[str]`, `time: str`, `step: int` (1부터 시작) |
 | `SimulationResult` | `candidate: Product` (임시 ID), `pairs: PairResult` (후보와 관련된 행만), `skin_fit: ProductFit`, `placements: list[Placement]`, `summary: str` (`review_required`, `conditional`, `insufficient_data`), `notes: list[str]` |
 
-제품쌍별로 두 제품에서 각각 성분을 하나씩 뽑아 모든 조합을 확인합니다. 일부만 일치하면 `matches`와 나머지 `unknown_combinations`을 함께 반환합니다. 전부 미등록이면 제품쌍을 `unruled_pairs`에, 개별 조합을 `unknown_combinations`에 기록합니다. 제품이 하나뿐이면 둘 다 비어 있습니다. 표에는 확인된 판정과 정보 부족을 함께 표시합니다. 규칙 일치 건수나 빈 표를 안전 판정에 사용하지 않습니다.
+### 분석 입력과 반환 · DEC-003
+
+- 제품 ID는 고유해야 합니다. 각 제품은 카탈로그에 등록된 성분 ID를 한 개 이상 포함해야 합니다. 빈 성분 목록, 동일 제품 내 중복 성분 ID, 미등록 성분 ID, 허용되지 않은 피부 타입은 `ValueError`입니다. 빈 보유 제품 목록은 정상 입력입니다.
+- `skin_type=None`이면 제품 수와 관계없이 궁합 분석을 수행하고 `skin.product_fits`와 `skin.recommended_ids`는 `[]`를 반환합니다. 피부 타입이 선택된 경우 제품 0개면 궁합 결과와 제품 적합성 목록이 비고 권장 성분을 반환합니다. 제품 1개면 궁합 결과가 비고 해당 제품의 적합성과 미보유 권장 성분을 반환합니다. 2개 이상이면 제품 간 궁합도 비교합니다.
+- 서로 다른 제품쌍을 한 번씩 비교하고 제품별 성분 목록의 모든 조합을 확인합니다. 동일 제품쌍에서 같은 `Rule`이 여러 번 일치하면 `matches`에 한 번만 넣습니다. 다른 제품쌍의 동일 규칙과 한 제품쌍의 서로 다른 규칙은 모두 유지합니다.
+- 일부 규칙이 일치해도 미등록 성분 조합을 `unknown_combinations`에 유지합니다. 각 성분 ID는 같은 위치의 제품 ID에 대응하며, 성분 구성이 같아도 대응이 다르면 합치지 않습니다. 서로 다른 제품의 동일 성분 조합도 여기에 기록하며, 그 자체로 충돌이나 주의를 부여하지 않습니다. `unruled_pairs`에는 일치 규칙이 0개인 제품쌍을 한 번씩 넣습니다. `matches`는 규칙 단위이고 `unknown_combinations`는 개별 조합 단위이므로 두 목록의 길이 합은 전체 비교 조합 수와 다를 수 있습니다.
+- `ProductFit.reasons`는 `성분명: 판정 이유` 형식의 `list[str]`입니다. 부적합 이유와 정보 부족 이유를 모두 담되 부적합을 먼저 반환하며, 각 종류 안에서는 제품 내 성분 등록 순서를 따릅니다. 두 이유가 모두 있으면 상태는 `unsuitable`입니다. `no_flag`이면 `reasons=[]`입니다. 사유 문자열은 화면 안내용이며 FE2나 BE2가 새 판정이나 배치 제약을 계산하는 데 파싱하지 않습니다.
+- `recommended_ids`에는 선택한 피부 타입에서 `recommended`이고 어느 보유 제품에도 들어 있지 않은 성분 ID를 중복 없이 반환합니다. 조합 규칙 기반 필터나 점수는 적용하지 않습니다. 권장은 병용 안전성이나 구매 적합성을 보장하지 않습니다. 분석은 호출자의 `state`와 `catalog`를 변경하지 않으며 파일 쓰기나 네트워크 요청을 하지 않습니다.
+- `matches`는 `conflict` → `caution` → 제품 ID 쌍 → 규칙 성분 ID 쌍 순서로 정렬합니다. 각 쌍의 비교 키는 방향에 무관하도록 두 ID를 사전순으로 정렬하며, 반환하는 `Rule.pair`와 제품·성분 ID의 대응은 보존합니다. `unruled_pairs`와 `unknown_combinations`는 보유 제품 및 성분 목록의 탐색 순서, `product_fits`는 보유 제품 순서, `recommended_ids`는 카탈로그 성분 순서로 반환합니다. 이 순서는 루틴 배치 우선순위에 적용하지 않습니다.
+- 표에는 확인된 판정과 정보 부족을 함께 표시합니다. 규칙 일치 건수나 빈 표를 안전 판정에 사용하지 않습니다.
 
 ## 루틴 처리 기준 · 팀 협의용 초안
 
@@ -76,7 +85,7 @@ FE와 BE는 같은 Python 프로세스에서 딕셔너리와 리스트를 전달
 | 모듈 · 담당 | 함수와 매개변수 | 반환과 호출 시점 |
 | --- | --- | --- |
 | `catalog.py` · BE1 | `load_catalog(content_dir=None)` | `Catalog`. 앱 시작 때 한 번 로드합니다. |
-| `analysis.py` · BE1 | `analyze_products(state: UserState, catalog: Catalog)` | `AnalysisResult`. FE2의 분석 버튼과 BE2의 후보 비교에서 호출합니다. 피부 타입이 필요합니다. |
+| `analysis.py` · BE1 | `analyze_products(state: UserState, catalog: Catalog)` | `AnalysisResult`. FE2의 분석 버튼과 BE2의 후보 비교에서 호출합니다. `skin_type=None`이면 궁합만 분석합니다. 구매 미리보기의 피부 타입 사전 조건은 유지됩니다. |
 | `routine.py` · BE2 | `build_routine(products: list[Product], analysis: AnalysisResult, catalog: Catalog)` | `RoutineResult`. 분석 직후 FE2와 후보 비교 내부에서 호출합니다. 분석 결과는 같은 제품 목록에서 얻어야 합니다. |
 | `simulation.py` · BE2 | `simulate_purchase(state: UserState, candidate: ProductInput, catalog: Catalog)` | `SimulationResult`. FE2의 시뮬레이션 버튼에서 호출합니다. 후보를 임시 ID로 분석하고 해당 후보의 결과만 돌려줍니다. |
 | `storage.py` · BE2 | `load_user_state(save_path=None)` | `UserState`. 앱 시작 시 읽습니다. 미생성 파일이면 빈 상태를 반환합니다. |
@@ -88,7 +97,7 @@ FE와 BE는 같은 Python 프로세스에서 딕셔너리와 리스트를 전달
 | --- | --- | --- |
 | 필수 입력 누락, 잘못된 값, 중복 성분, 알 수 없는 ID | `ValueError`. 손상 JSON과 잘못된 파일 구조도 여기에 포함합니다. | 입력이면 해당 입력을 다시 확인하도록 안내합니다. 파일이면 재설정 전에 담당자에게 확인하도록 표시하고 오류 파일을 보존합니다. |
 | 카탈로그 파일 누락, 읽기·쓰기 실패 | `OSError` 계열. 사용자 파일 최초 미생성만 정상 초기 상태입니다. | 사용자용 실패 메시지를 표시합니다. 저장 실패 시 기존 상태를 보존하고, 시작 시 데이터 로드가 실패하면 해당 데이터에 의존하는 동작을 막습니다. |
-| 정상 빈 상태 | 빈 제품 목록으로 분석하면 빈 충돌·적합성 목록을 반환할 수 있습니다. 루틴은 빈 슬롯과 미배치 목록을 반환합니다. 권장 성분은 선택된 피부 타입의 자료가 있을 때 표시할 수 있습니다. | 보유 제품 없음, 등록된 규칙 없음, 데이터 부족을 맥락에 맞게 표시합니다. |
+| 정상 빈 상태 | 빈 제품 목록의 궁합 결과와 제품 적합성 목록은 비어 있습니다. 피부 타입을 선택했으면 해당 타입의 권장 성분을 반환합니다. 루틴은 빈 슬롯과 미배치 목록을 반환합니다. | 보유 제품 없음, 등록된 규칙 없음, 데이터 부족을 맥락에 맞게 표시합니다. |
 
 저장 함수는 이전 파일을 먼저 지우지 않습니다. 새 내용을 같은 폴더의 임시 파일에 기록한 후 교체하는 방법을 권장합니다. 성공 반환 전에는 FE가 보유 목록을 확정하지 않습니다. 후보 입력 또는 사용자 상태 변경 시 FE2가 이전 미리보기를 무효화하고 다시 비교하도록 안내합니다.
 
@@ -120,7 +129,8 @@ state = add_product(state, draft, catalog)
 
 # FE2 분석하기
 analysis = analyze_products(state, catalog)
-routine = build_routine(state["products"], analysis, catalog)
+if state["skin_type"] is not None:
+    routine = build_routine(state["products"], analysis, catalog)
 
 # FE2 미리보기와 구매 확정은 별도 버튼에서 실행
 candidate = {"name": "가상 후보", "category": "cream", "ingredient_ids": ["demo-b"]}
@@ -170,7 +180,8 @@ mock_preview = {
     "pairs": {"matches": [], "unruled_pairs": [["p1", "preview-b"]],
               "unknown_combinations": [{"product_ids": ["p1", "preview-b"],
                                         "ingredient_ids": ["demo-a", "demo-b"]}]},
-    "skin_fit": {"product_id": "preview-b", "status": "unknown", "reasons": []},
+    "skin_fit": {"product_id": "preview-b", "status": "unknown",
+                 "reasons": ["가상 성분 B: 건성 판단 정보 부족"]},
     "placements": [],
     "summary": "insufficient_data",
     "notes": ["판단에 필요한 등록 정보가 부족합니다."],
@@ -178,6 +189,83 @@ mock_preview = {
 ```
 
 표 렌더링용 가상 `Match`를 추가하면 해당 제품쌍을 `unruled_pairs`에서 빼고, 일치한 성분 조합만 `unknown_combinations`에서 뺍니다. 후보에 가상 성분을 하나 더 넣고 그 조합을 `unknown_combinations`에 남기면 일부 규칙만 등록된 화면을 확인할 수 있습니다.
+
+### 분석 계약 확인용 Mock · DEC-003
+
+다음 가상 입력과 기대값은 팀 합의 및 테스트 전용입니다. 기존 단일 탭 실행 예시와 별도로 사용합니다.
+
+```python
+def demo_ingredient(suffix, status=None, reason="테스트 전용 근거"):
+    return {
+        "id": f"demo-{suffix}", "name": f"테스트 전용 {suffix.upper()}",
+        "category": "예시", "preferred_times": [],
+        "skin_fit": {} if status is None else {
+            "dry": {"status": status, "reason": reason, "source": "Mock 전용"}
+        },
+    }
+
+demo_rule = {
+    "pair": ["demo-b", "demo-a"], "level": "conflict",
+    "reason": "테스트 전용 충돌", "fix": "테스트 전용 안내", "source": "Mock 전용",
+}
+demo_catalog = {
+    "ingredients": [
+        demo_ingredient("a", "recommended"),
+        demo_ingredient("b", "unsuitable", "가상 부적합 근거"),
+        demo_ingredient("c"),
+        demo_ingredient("e", "neutral"),
+        demo_ingredient("f", "recommended"),
+    ],
+    "rules": [demo_rule],
+}
+demo_state = {
+    "skin_type": "dry",
+    "products": [
+        {"id": "p1", "name": "가상 제품 1", "category": "serum",
+         "ingredient_ids": ["demo-a", "demo-b", "demo-c"]},
+        {"id": "p2", "name": "가상 제품 2", "category": "serum",
+         "ingredient_ids": ["demo-b", "demo-a"]},
+        {"id": "p3", "name": "가상 제품 3", "category": "cream",
+         "ingredient_ids": ["demo-e"]},
+    ],
+}
+demo_expected = {
+    "pairs": {
+        "matches": [{"product_ids": ["p1", "p2"], "rule": demo_rule}],
+        "unruled_pairs": [["p1", "p3"], ["p2", "p3"]],
+        "unknown_combinations": [
+            {"product_ids": ["p1", "p2"], "ingredient_ids": ["demo-a", "demo-a"]},
+            {"product_ids": ["p1", "p2"], "ingredient_ids": ["demo-b", "demo-b"]},
+            {"product_ids": ["p1", "p2"], "ingredient_ids": ["demo-c", "demo-b"]},
+            {"product_ids": ["p1", "p2"], "ingredient_ids": ["demo-c", "demo-a"]},
+            {"product_ids": ["p1", "p3"], "ingredient_ids": ["demo-a", "demo-e"]},
+            {"product_ids": ["p1", "p3"], "ingredient_ids": ["demo-b", "demo-e"]},
+            {"product_ids": ["p1", "p3"], "ingredient_ids": ["demo-c", "demo-e"]},
+            {"product_ids": ["p2", "p3"], "ingredient_ids": ["demo-b", "demo-e"]},
+            {"product_ids": ["p2", "p3"], "ingredient_ids": ["demo-a", "demo-e"]},
+        ],
+    },
+    "skin": {
+        "product_fits": [
+            {"product_id": "p1", "status": "unsuitable",
+             "reasons": ["테스트 전용 B: 가상 부적합 근거", "테스트 전용 C: 건성 판단 정보 부족"]},
+            {"product_id": "p2", "status": "unsuitable",
+             "reasons": ["테스트 전용 B: 가상 부적합 근거"]},
+            {"product_id": "p3", "status": "no_flag", "reasons": []},
+        ],
+        "recommended_ids": ["demo-f"],
+    },
+}
+```
+
+`p1`·`p2`에서 두 방향으로 일치한 같은 규칙은 한 행으로 반환합니다. 동일 성분과 나머지 미등록 조합은 계속 표시합니다. 이미 보유한 권장 성분 `demo-a`는 추천에서 제외됩니다.
+
+| 같은 Mock의 입력 변형 | 기대 동작 |
+| --- | --- |
+| 건성, 제품 0개 | 궁합의 세 배열과 `product_fits`는 비고 `recommended_ids=["demo-a", "demo-f"]`입니다. |
+| 건성, `p1`만 보유 | 궁합의 세 배열은 비고 `p1` 적합성과 `recommended_ids=["demo-f"]`를 반환합니다. |
+| `skin_type=None`, 제품 목록 유지 | 궁합은 `demo_expected["pairs"]`와 같고, 피부 결과의 두 배열은 비어 있습니다. |
+| 잘못된 피부 타입, 없는 성분 ID, 빈 성분 목록, 제품 내 중복 성분 ID 또는 중복 제품 ID | 각 입력은 `ValueError`입니다. |
 
 ## 계약 변경
 
