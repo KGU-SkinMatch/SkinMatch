@@ -279,12 +279,16 @@ def _format_routine_rows(
         time_key = str(slot.get("time", ""))
         names = [product_labels.get(str(pid), str(pid)) for pid in slot.get("product_ids", [])]
         step_text = " → ".join(f"{idx}. {name}" for idx, name in enumerate(names, start=1))
-        for day_key in slot.get("days", []):
+        for day_key in slot.get("days", []) or [""]:
             if step_text:
                 slots_by_cell.setdefault((str(day_key), time_key), []).append(step_text)
 
+    has_dayless = any(("", time) in slots_by_cell for time in ("am", "pm"))
+    day_order = [("", "요일 구분 없음")] if has_dayless else []
+    if not has_dayless or any(day for day, _ in slots_by_cell):
+        day_order.extend(_DAY_ORDER)
     rows: list[tuple[str, str, str]] = []
-    for day_key, day_label in _DAY_ORDER:
+    for day_key, day_label in day_order:
         am_parts = slots_by_cell.get((day_key, "am"), [])
         pm_parts = slots_by_cell.get((day_key, "pm"), [])
         am_text = " / ".join(am_parts) if am_parts else "배치 없음"
@@ -1927,7 +1931,7 @@ def create_analysis_tab(
         t_head.grid(row=0, column=0, sticky="ew", pady=(0, 8))
         tk.Label(
             t_head,
-            text="주간 사용 순서 (요일 × 아침 / 저녁)",
+            text="시간대별 사용 순서",
             bg=_COLORS["surface"],
             fg=_COLORS["primary"],
             font=(_FONT_FAMILY, 12, "bold"),
@@ -1963,7 +1967,7 @@ def create_analysis_tab(
         tree.heading("day", text="요일")
         tree.heading("am", text="아침 · 순서")
         tree.heading("pm", text="저녁 · 순서")
-        tree.column("day", width=80, minwidth=60, stretch=False, anchor="center")
+        tree.column("day", width=110, minwidth=90, stretch=False, anchor="center")
         tree.column("am", width=560, minwidth=220, stretch=True, anchor="w")
         tree.column("pm", width=560, minwidth=220, stretch=True, anchor="w")
 
