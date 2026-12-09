@@ -111,7 +111,11 @@ def build_routine(products, analysis, catalog):
 def _build_routine(products, analysis, catalog, *, note_product_id=None):
     ingredients = {item["id"]: item for item in catalog.get("ingredients", [])}
     conflicts = _conflict_pairs(analysis)
-    cautions = _product_pairs(analysis, "caution")
+    cautions = [
+        (product_ids, rule)
+        for product_ids, rule in _product_pairs(analysis, "caution")
+        if "conditions" not in rule
+    ]
     product_by_id = {product["id"]: product for product in products}
     assigned = {"am": [], "pm": []}
     unplaced = []

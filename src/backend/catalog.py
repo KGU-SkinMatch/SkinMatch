@@ -145,7 +145,7 @@ def _validate_rules(rules: list, ingredient_ids: set[str], filename: str) -> Non
     seen = set()
     for index, rule in enumerate(rules):
         location = f"{filename}[{index}]"
-        _require_fields(rule, location, {"pair", "level", "reason", "fix", "source"})
+        _require_fields(rule, location, {"pair", "level", "reason", "fix", "source"}, {"conditions"})
         pair = rule["pair"]
         if not isinstance(pair, list) or len(pair) != 2:
             raise ValueError(f"{location}.pair: expected two ingredient IDs")
@@ -162,5 +162,9 @@ def _validate_rules(rules: list, ingredient_ids: set[str], filename: str) -> Non
             raise ValueError(f"{location}.pair: duplicate rule for {first!r} and {second!r}")
         seen.add(key)
         rule["level"] = _choice(rule["level"], f"{location}.level", _RULE_LEVELS)
+        if "conditions" in rule:
+            if rule["level"] != "caution":
+                raise ValueError(f"{location}.conditions: allowed only for caution")
+            rule["conditions"] = _text(rule["conditions"], f"{location}.conditions")
         for field in ("reason", "fix", "source"):
             rule[field] = _text(rule[field], f"{location}.{field}")

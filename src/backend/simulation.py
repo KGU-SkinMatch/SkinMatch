@@ -75,7 +75,7 @@ def simulate_purchase(state, candidate, catalog):
     for product_ids, rule in (
         (match["product_ids"], match["rule"])
         for match in candidate_pairs["matches"]
-        if match["rule"].get("level") == "caution"
+        if match["rule"].get("level") == "caution" and "conditions" not in match["rule"]
     ):
         notes.append("후보 관련 주의: {}".format(rule["reason"]))
 
@@ -86,14 +86,21 @@ def simulate_purchase(state, candidate, catalog):
         notes.append("[기존 보유 제품 간 결과] 후보 제품과 별개로 기존 제품 사이의 조합 결과가 있습니다.")
         for match in existing_matches:
             names = " / ".join(match["product_ids"])
-            notes.append("기존 제품 {}: {} — {}".format(names, match["rule"]["level"], match["rule"]["reason"]))
+            rule = match["rule"]
+            if "conditions" in rule:
+                notes.append("기존 제품 {}: 주의 · 조건 확인 — {}".format(names, rule["conditions"]))
+            else:
+                notes.append("기존 제품 {}: {} — {}".format(names, rule["level"], rule["reason"]))
         if existing_unknown:
             notes.append("기존 제품 사이에 판단 정보가 부족한 성분 조합이 있습니다.")
         if existing_unruled:
             notes.append("기존 제품 사이에 등록된 규칙이 없는 제품쌍이 있습니다.")
 
     has_conflict = any(m["rule"].get("level") == "conflict" for m in candidate_pairs["matches"])
-    has_caution = any(m["rule"].get("level") == "caution" for m in candidate_pairs["matches"])
+    has_caution = any(
+        m["rule"].get("level") == "caution" and "conditions" not in m["rule"]
+        for m in candidate_pairs["matches"]
+    )
     if has_conflict or skin_fit["status"] == "unsuitable":
         summary = "review_required"
         notes.append("후보 제품에 충돌 또는 피부 부적합 판정이 있어 추가 확인이 필요합니다.")

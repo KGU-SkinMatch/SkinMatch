@@ -1,0 +1,591 @@
+[
+  {
+    "id": "retinol-vitamin-c-intro",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "retinol",
+      "ascorbic-acid"
+    ],
+    "title": "레티놀과 비타민 C 도입",
+    "condition": "아스코르브산 비타민 C 제품과 레티놀 제품을 별도로 새로 도입할 때",
+    "message": "하나씩 시작하거나 제품 안내에 따라 비타민 C는 아침, 레티놀은 저녁에 쓰는 방법을 고려하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 병용 안내",
+        "url": "https://my.clevelandclinic.org/health/treatments/23293-retinol"
+      }
+    ],
+    "covered_by_rule": true
+  },
+  {
+    "id": "glycolic-lactic-intro",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "glycolic-acid",
+      "lactic-acid"
+    ],
+    "title": "글라이콜릭산과 락틱산의 중복 각질 제거",
+    "condition": "글라이콜릭산 도입기에 두 제품을 각질 제거 목적으로 쓸 때",
+    "message": "같은 부위에 겹쳐 쓰기 전에 두 제품의 사용법을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 병용 안내",
+        "url": "https://health.clevelandclinic.org/glycolic-acid"
+      }
+    ],
+    "covered_by_rule": true
+  },
+  {
+    "id": "glycolic-vitamin-c-intro",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "glycolic-acid",
+      "ascorbic-acid"
+    ],
+    "title": "글라이콜릭산과 비타민 C 세럼 도입",
+    "condition": "글라이콜릭산 도입기에 별도의 아스코르브산 세럼을 함께 쓸 때",
+    "message": "한 번에 여러 활성 제품을 시작하기보다 하나씩 도입하는 방법을 고려하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 병용 안내",
+        "url": "https://health.clevelandclinic.org/glycolic-acid"
+      }
+    ],
+    "covered_by_rule": true
+  },
+  {
+    "id": "retinol-lactic-mask",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "retinol",
+      "lactic-acid"
+    ],
+    "title": "각질 제거 마스크를 추가할 때",
+    "condition": "레티놀을 이미 쓰고 락틱산 각질 제거용 마스크를 새로 추가할 때",
+    "message": "마스크와 기존 제품의 활성 성분이 겹치는지 사용 안내를 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 마스크 안내",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/facial-masks-and-skin-care"
+      }
+    ]
+  },
+  {
+    "id": "retinol-hyaluronic-acid-support",
+    "kind": "complement",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "retinol",
+      "hyaluronic-acid"
+    ],
+    "title": "레티놀 사용 중 히알루론산 보습 보완",
+    "condition": "레티놀 사용 중 건조함이 있고 해당 성분이 든 보습 제품을 고려할 때",
+    "message": "보습 보완에 참고할 수 있습니다. 제형 전체와 피부 반응을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 레티놀 병용 안내",
+        "url": "https://my.clevelandclinic.org/health/treatments/23293-retinol"
+      }
+    ]
+  },
+  {
+    "id": "retinol-niacinamide-support",
+    "kind": "complement",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "retinol",
+      "niacinamide"
+    ],
+    "title": "레티놀 사용 중 나이아신아마이드 보습 보완",
+    "condition": "레티놀 사용 중 건조함이 있고 해당 성분이 든 보습 제품을 고려할 때",
+    "message": "보습 보완에 참고할 수 있습니다. 제형 전체와 피부 반응을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 레티놀 병용 안내",
+        "url": "https://my.clevelandclinic.org/health/treatments/23293-retinol"
+      }
+    ]
+  },
+  {
+    "id": "salicylic-acid-oily",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "salicylic-acid"
+    ],
+    "title": "살리실산과 유분 관리",
+    "condition": "지성 피부에서 유분 관리용 제품을 선택할 때",
+    "message": "유분 관리에 참고할 수 있으나 자극이 생길 수 있습니다. 제품 표시와 씻어내는 조건을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 지성 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin"
+      }
+    ],
+    "skin_type": "oily"
+  },
+  {
+    "id": "glycolic-acid-oily",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "glycolic-acid"
+    ],
+    "title": "글라이콜릭산과 유분 관리",
+    "condition": "지성 피부에서 유분 관리용 제품을 선택할 때",
+    "message": "유분 관리에 참고할 수 있으나 자극이 생길 수 있습니다. 제품 표시와 씻어내는 조건을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 지성 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin"
+      }
+    ],
+    "skin_type": "oily"
+  },
+  {
+    "id": "lactic-acid-oily",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "lactic-acid"
+    ],
+    "title": "락틱산과 유분 관리",
+    "condition": "지성 피부에서 유분 관리용 제품을 선택할 때",
+    "message": "유분 관리에 참고할 수 있으나 자극이 생길 수 있습니다. 제품 표시와 씻어내는 조건을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 지성 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin"
+      }
+    ],
+    "skin_type": "oily"
+  },
+  {
+    "id": "hyaluronic-acid-sensitive-mask",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "hyaluronic-acid"
+    ],
+    "title": "히알루론산 함유 보습 마스크",
+    "condition": "민감성 피부가 보습 마스크를 선택할 때",
+    "message": "보습 성분 선택에 참고하고 마스크의 접촉 시간과 피부 반응을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 마스크 안내",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/facial-masks-and-skin-care"
+      }
+    ],
+    "skin_type": "sensitive"
+  },
+  {
+    "id": "glycerin-sensitive-mask",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "glycerin"
+    ],
+    "title": "글리세린 함유 보습 마스크",
+    "condition": "민감성 피부가 보습 마스크를 선택할 때",
+    "message": "보습 성분 선택에 참고하고 마스크의 접촉 시간과 피부 반응을 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 마스크 안내",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/facial-masks-and-skin-care"
+      }
+    ],
+    "skin_type": "sensitive"
+  },
+  {
+    "id": "ceramide-np-dry-care",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "ceramide-np"
+    ],
+    "title": "세라마이드 NP 보습 제형",
+    "condition": "건성 피부의 장벽 보습제를 고를 때",
+    "message": "세라마이드군의 보습 지침과 NP 함유 복합제 자료가 있습니다. NP 단독 효과와 구분하세요.",
+    "evidence_type": "expert_consensus",
+    "sources": [
+      {
+        "title": "피부과 델파이 합의",
+        "url": "https://scholarlycommons.henryford.com/dermatology_articles/1024/"
+      },
+      {
+        "title": "복합제 연구",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42868105/"
+      }
+    ],
+    "skin_type": "dry"
+  },
+  {
+    "id": "sodium-hyaluronate-dry-care",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "sodium-hyaluronate"
+    ],
+    "title": "소듐하이알루로네이트 보습",
+    "condition": "피부에 남기는 건성용 보습제를 고를 때",
+    "message": "일부 국소 제형에서 수분 지표가 개선됐습니다. 분자량과 제형에 따라 결과가 달라질 수 있습니다.",
+    "evidence_type": "review",
+    "sources": [
+      {
+        "title": "국소 히알루론산 형태별 종설",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12731180/"
+      }
+    ],
+    "skin_type": "dry"
+  },
+  {
+    "id": "urea-dry-care",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "urea"
+    ],
+    "title": "저농도 우레아 보습",
+    "condition": "건성 피부에 저농도 보습 제형을 선택할 때",
+    "message": "종설에서 2~10% 제형을 보습 용도로 구분합니다. 농도와 피부 상태를 확인하세요.",
+    "evidence_type": "review",
+    "sources": [
+      {
+        "title": "우레아 종설",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8611129/"
+      }
+    ],
+    "skin_type": "dry"
+  },
+  {
+    "id": "panthenol-dry-care",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "panthenol"
+    ],
+    "title": "덱스판테놀 함유 보습제",
+    "condition": "건성 피부에 D형 덱스판테놀 함유 연화제를 선택할 때",
+    "message": "덱스판테놀 함유 제형의 보습 근거가 있습니다. 판테놀 표기만으로 형태나 제형을 판단하기 어렵습니다.",
+    "evidence_type": "expert_consensus",
+    "sources": [
+      {
+        "title": "건조증 전문가 합의",
+        "url": "https://doi.org/10.1080/09546634.2024.2326171"
+      }
+    ],
+    "skin_type": "dry"
+  },
+  {
+    "id": "lactic-acid-dry-care",
+    "kind": "skin_care",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "lactic-acid"
+    ],
+    "title": "락틱산 함유 보습 크림",
+    "condition": "건성 피부에 보습용 크림·연고를 선택할 때",
+    "message": "락틱산을 함유한 보습제는 고려할 수 있습니다. 각질 제거 제품과 용도를 구분하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 건성 피부 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
+      }
+    ],
+    "skin_type": "dry"
+  },
+  {
+    "id": "glycerin-dimethicone",
+    "kind": "complement",
+    "scope": "within_product",
+    "ingredient_ids": [
+      "glycerin",
+      "dimethicone"
+    ],
+    "title": "글리세린와 다이메티콘의 보습 역할",
+    "condition": "두 성분을 함께 넣은 보습 제형일 때",
+    "message": "습윤 성분과 수분 손실을 줄이는 성분의 역할을 함께 확인할 수 있습니다.",
+    "evidence_type": "review",
+    "sources": [
+      {
+        "title": "DermNet 보습제 성분과 역할",
+        "url": "https://dermnetnz.org/topics/emollients-and-moisturisers"
+      }
+    ]
+  },
+  {
+    "id": "hyaluronic-acid-dimethicone",
+    "kind": "complement",
+    "scope": "within_product",
+    "ingredient_ids": [
+      "hyaluronic-acid",
+      "dimethicone"
+    ],
+    "title": "히알루론산와 다이메티콘의 보습 역할",
+    "condition": "두 성분을 함께 넣은 보습 제형일 때",
+    "message": "습윤 성분과 수분 손실을 줄이는 성분의 역할을 함께 확인할 수 있습니다.",
+    "evidence_type": "review",
+    "sources": [
+      {
+        "title": "DermNet 보습제 성분과 역할",
+        "url": "https://dermnetnz.org/topics/emollients-and-moisturisers"
+      }
+    ]
+  },
+  {
+    "id": "panthenol-niacinamide-formula",
+    "kind": "complement",
+    "scope": "within_product",
+    "ingredient_ids": [
+      "panthenol",
+      "niacinamide"
+    ],
+    "title": "판테놀·나이아신아마이드 보습 제형",
+    "condition": "두 성분이 함께 들어 있는 보습제의 연구 사례를 볼 때",
+    "message": "건조 피부의 복합 보습제 시험 자료입니다. 두 성분만의 효과나 개별 제품 병용 효과를 추론하지 않습니다.",
+    "evidence_type": "formulation_trial",
+    "sources": [
+      {
+        "title": "건조 피부 분할부위 시험",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42108609/"
+      }
+    ]
+  },
+  {
+    "id": "dehydrated-oily-light",
+    "kind": "skin_care",
+    "scope": "skin_type",
+    "ingredient_ids": [],
+    "title": "가벼운 보습제 선택",
+    "condition": "번들거림과 당김이 함께 있을 때 · 지성·복합성 관리 지침을 수부지에 적용한 안내",
+    "message": "번들거림과 당김이 함께 느껴질 때 가벼운 젤·로션형 보습제를 고려하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "피부 타입별 보습 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer"
+      }
+    ],
+    "skin_type": "dehydrated_oily"
+  },
+  {
+    "id": "dehydrated-oily-cleansing",
+    "kind": "skin_care",
+    "scope": "skin_type",
+    "ingredient_ids": [],
+    "title": "순한 세안과 부위별 보습",
+    "condition": "번들거림과 당김이 함께 있을 때 · 지성·복합성 관리 지침을 수부지에 적용한 안내",
+    "message": "강한 세정으로 유분을 제거하기보다 순하게 세안하고 당김이 있는 부위를 중심으로 보습하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "피부 타입별 보습 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin"
+      }
+    ],
+    "skin_type": "dehydrated_oily"
+  },
+  {
+    "id": "dehydrated-oily-humectants",
+    "kind": "skin_care",
+    "scope": "skin_type",
+    "ingredient_ids": [],
+    "title": "글리세린·히알루론산 확인",
+    "condition": "번들거림과 당김이 함께 있을 때 · 지성·복합성 관리 지침을 수부지에 적용한 안내",
+    "message": "가벼운 보습제를 고를 때 글리세린 또는 히알루론산을 보습 성분으로 살펴볼 수 있습니다.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "피부 타입별 보습 관리",
+        "url": "https://dermnetnz.org/topics/emollients-and-moisturisers"
+      }
+    ],
+    "skin_type": "dehydrated_oily"
+  },
+  {
+    "id": "retinoid-introduction",
+    "kind": "usage",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "retinol",
+      "retinal"
+    ],
+    "title": "레티노이드 도입기 사용 빈도",
+    "condition": "레티놀·레티날 제품을 처음 쓸 때",
+    "message": "제품 안내를 우선하고 낮은 빈도의 저녁 사용부터 고려하세요. 격일은 도입 예시이며 고정 요일이 아닙니다.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "DermNet 국소 레티노이드 도입 안내",
+        "url": "https://dermnetnz.org/cme/lesions/topical-treatment-of-photodamage"
+      }
+    ]
+  },
+  {
+    "id": "aha-sun-protection",
+    "kind": "usage",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "glycolic-acid",
+      "lactic-acid"
+    ],
+    "title": "AHA 제품 사용 중 자외선 보호",
+    "condition": "AHA 제품의 주의 표시가 적용될 때",
+    "message": "제품 표시를 확인하고 사용 중과 중단 후 1주 동안 자외선 보호에 유의하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "FDA AHA 표시 지침",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-labeling-cosmetics-containing-alpha-hydroxy-acids"
+      }
+    ]
+  },
+  {
+    "id": "dry-post-wash",
+    "kind": "usage",
+    "scope": "skin_type",
+    "ingredient_ids": [],
+    "title": "세안·샤워 후 보습",
+    "condition": "건성 피부에 보습제를 바를 때",
+    "message": "피부에 물기가 조금 남아 있을 때 보습제를 바르는 방법을 고려하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "AAD 건성 피부 관리",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
+      }
+    ],
+    "skin_type": "dry"
+  },
+  {
+    "id": "urea-acids-damaged-skin",
+    "kind": "conditional_caution",
+    "scope": "ingredient",
+    "ingredient_ids": [
+      "urea",
+      "glycolic-acid",
+      "lactic-acid"
+    ],
+    "title": "갈라지거나 긁힌 피부에서 따가움",
+    "condition": "해당 성분을 포함한 제품을 갈라지거나 긁힌 부위에 사용할 때",
+    "message": "따가울 수 있으므로 제품 사용 조건을 먼저 확인하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "DermNet 보습제",
+        "url": "https://dermnetnz.org/topics/emollients-and-moisturisers"
+      }
+    ]
+  },
+  {
+    "id": "glycerin-petrolatum-formula",
+    "kind": "complement",
+    "scope": "within_product",
+    "ingredient_ids": [
+      "glycerin",
+      "petrolatum"
+    ],
+    "title": "글리세린과 페트롤라툼의 보습 역할",
+    "condition": "두 성분이 같은 보습 크림에 들어 있을 때",
+    "message": "건조 피부 전완 교차시험에서 수분 공급과 수분 손실 감소의 서로 다른 역할을 확인했습니다. 특정 제형 결과입니다.",
+    "evidence_type": "formulation_trial",
+    "sources": [
+      {
+        "title": "건조 피부 4군 교차시험",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31532576/"
+      }
+    ]
+  },
+  {
+    "id": "petrolatum-occlusion-retinol",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "petrolatum",
+      "retinol"
+    ],
+    "title": "활성 제품 위에 페트롤라툼을 덮어 바를 때",
+    "condition": "피부에 남기는 활성 제품 위에 페트롤라툼을 덮어 밀폐할 때",
+    "message": "이 방식은 자극을 높일 수 있습니다. 단순 병용이나 한 제형에 함께 들어 있는 경우와 구분하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 슬러깅 안내",
+        "url": "https://health.clevelandclinic.org/slugging"
+      }
+    ]
+  },
+  {
+    "id": "petrolatum-occlusion-retinal",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "petrolatum",
+      "retinal"
+    ],
+    "title": "활성 제품 위에 페트롤라툼을 덮어 바를 때",
+    "condition": "피부에 남기는 활성 제품 위에 페트롤라툼을 덮어 밀폐할 때",
+    "message": "이 방식은 자극을 높일 수 있습니다. 단순 병용이나 한 제형에 함께 들어 있는 경우와 구분하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 슬러깅 안내",
+        "url": "https://health.clevelandclinic.org/slugging"
+      }
+    ]
+  },
+  {
+    "id": "petrolatum-occlusion-glycolic-acid",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "petrolatum",
+      "glycolic-acid"
+    ],
+    "title": "활성 제품 위에 페트롤라툼을 덮어 바를 때",
+    "condition": "피부에 남기는 활성 제품 위에 페트롤라툼을 덮어 밀폐할 때",
+    "message": "이 방식은 자극을 높일 수 있습니다. 단순 병용이나 한 제형에 함께 들어 있는 경우와 구분하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 슬러깅 안내",
+        "url": "https://health.clevelandclinic.org/slugging"
+      }
+    ]
+  },
+  {
+    "id": "petrolatum-occlusion-salicylic-acid",
+    "kind": "conditional_caution",
+    "scope": "between_products",
+    "ingredient_ids": [
+      "petrolatum",
+      "salicylic-acid"
+    ],
+    "title": "활성 제품 위에 페트롤라툼을 덮어 바를 때",
+    "condition": "피부에 남기는 활성 제품 위에 페트롤라툼을 덮어 밀폐할 때",
+    "message": "이 방식은 자극을 높일 수 있습니다. 단순 병용이나 한 제형에 함께 들어 있는 경우와 구분하세요.",
+    "evidence_type": "professional_guidance",
+    "sources": [
+      {
+        "title": "Cleveland Clinic 슬러깅 안내",
+        "url": "https://health.clevelandclinic.org/slugging"
+      }
+    ]
+  }
+]

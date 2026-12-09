@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import tkinter as tk
+
+from src.frontend.guidance_view import insert_guidance_details, show_guidance_summary
 from tkinter import messagebox, ttk
 from typing import Any, Callable
 
@@ -842,15 +844,21 @@ def create_purchase_tab(
                 rule = match.get("rule", {})
                 level = str(rule.get("level", ""))
                 level_text, level_tag = _RULE_LEVEL_INFO.get(level, (level, "muted"))
+                if "conditions" in rule:
+                    level_text, level_tag = "주의 · 조건 확인", "warn"
                 r_pair = rule.get("pair", [])
                 i1 = ingredient_name_by_id.get(str(r_pair[0]), str(r_pair[0])) if len(r_pair) >= 1 else ""
                 i2 = ingredient_name_by_id.get(str(r_pair[1]), str(r_pair[1])) if len(r_pair) >= 2 else ""
                 text_widget.insert("end", f"  {idx}) {p1} × {p2} — ")
                 text_widget.insert("end", f"[{level_text}]\n", level_tag if level_tag in ("bad", "warn") else "muted")
                 text_widget.insert("end", f"     성분 조합: {i1} × {i2}\n")
+                if "conditions" in rule:
+                    text_widget.insert("end", f"     적용 조건: {rule['conditions']}\n")
                 text_widget.insert("end", f"     이유: {rule.get('reason', '')}\n")
                 text_widget.insert("end", f"     해결 방법: {rule.get('fix', '')}\n")
                 text_widget.insert("end", f"     출처: {rule.get('source', '')}\n\n", "muted")
+
+        insert_guidance_details(text_widget, preview.get("guidance", []), product_labels)
 
         text_widget.insert("end", f"2. 규칙 없는 제품쌍 ({len(unruled)}건)\n", "h1")
         if not unruled:
@@ -890,7 +898,7 @@ def create_purchase_tab(
         text_widget.insert("end", "\n")
 
         placements = result.get("placements", [])
-        text_widget.insert("end", f"5. 예상 루틴 위치 ({len(placements)}건)\n", "h1")
+        text_widget.insert("end", f"5. 기본 시간대 배치 ({len(placements)}건) · 주간 설정 미반영\n", "h1")
         if not placements:
             text_widget.insert("end", f"  - {_NO_PLACEMENT_TEXT}\n\n", "muted")
         else:
@@ -1076,6 +1084,16 @@ def create_purchase_tab(
             anchor="e",
         ).pack(side="right")
 
+        conditional_count = sum(
+            "conditions" in match["rule"] for match in result["pairs"].get("matches", [])
+        )
+        if conditional_count:
+            _make_badge(sum_banner, f"사용 조건 확인 {conditional_count}건", "warn").pack(side="left", padx=8)
+
+        panel = show_guidance_summary(res_root, preview.get("guidance", []), _open_detail_dialog)
+        if panel is not None:
+            panel.grid(row=2, column=0, sticky="ew", pady=(0, 4))
+
         # 3) Candidate-related Matches + Separate Unruled/Unknown Section
         pairs = result.get("pairs", {})
         matches = pairs.get("matches", [])
@@ -1090,7 +1108,7 @@ def create_purchase_tab(
             padx=10,
             pady=4,
         )
-        pair_box.grid(row=2, column=0, sticky="ew", pady=(0, 4))
+        pair_box.grid(row=3, column=0, sticky="ew", pady=(0, 4))
         pair_box.columnconfigure(0, weight=1)
 
         pair_head = tk.Frame(pair_box, bg=_COLORS["surface"])
@@ -1137,6 +1155,8 @@ def create_purchase_tab(
                 rule = match.get("rule", {})
                 level = str(rule.get("level", ""))
                 level_text, level_kind = _RULE_LEVEL_INFO.get(level, (level, "unknown"))
+                if "conditions" in rule:
+                    level_text, level_kind = "주의 · 조건 확인", "warn"
                 r_pair = rule.get("pair", [])
                 i1 = ingredient_name_by_id.get(str(r_pair[0]), str(r_pair[0])) if len(r_pair) >= 1 else ""
                 i2 = ingredient_name_by_id.get(str(r_pair[1]), str(r_pair[1])) if len(r_pair) >= 2 else ""
@@ -1163,7 +1183,9 @@ def create_purchase_tab(
 
                 tk.Label(
                     row_card,
-                    text=f"이유: {_truncate_text(str(rule.get('reason', '')), 48)} | 해결: {_truncate_text(str(rule.get('fix', '')), 42)}",
+                    text=rule.get("conditions") or _truncate_text(rule.get("reason", ""), 70),
+                    wraplength=530,
+                    justify="left",
                     bg=_COLORS["empty_bg"],
                     fg=_COLORS["text"],
                     font=(_FONT_FAMILY, 8),
@@ -1224,44 +1246,9 @@ def create_purchase_tab(
             font=(_FONT_FAMILY, 8, "bold"),
         ).pack(side="left")
 
-        lack_lines: list[str] = []
-        if unruled:
-            first_pair = unruled[0]
-            p1 = product_labels.get(str(first_pair[0]), str(first_pair[0])) if len(first_pair) >= 1 else ""
-            p2 = product_labels.get(str(first_pair[1]), str(first_pair[1])) if len(first_pair) >= 2 else ""
-            lack_lines.append(
-                f"규칙 없는 제품쌍 예: {_truncate_text(p1, 16)} × {_truncate_text(p2, 16)}"
-                + (f" 외 {len(unruled) - 1}쌍" if len(unruled) > 1 else "")
-            )
-        if unknowns:
-            first_u = unknowns[0]
-            u_pids = first_u.get("product_ids", [])
-            u_iids = first_u.get("ingredient_ids", [])
-            up1 = product_labels.get(str(u_pids[0]), str(u_pids[0])) if len(u_pids) >= 1 else ""
-            up2 = product_labels.get(str(u_pids[1]), str(u_pids[1])) if len(u_pids) >= 2 else ""
-            ui1 = ingredient_name_by_id.get(str(u_iids[0]), str(u_iids[0])) if len(u_iids) >= 1 else ""
-            ui2 = ingredient_name_by_id.get(str(u_iids[1]), str(u_iids[1])) if len(u_iids) >= 2 else ""
-            lack_lines.append(
-                f"미등록 조합 예: {_truncate_text(up1, 14)}({ui1}) × {_truncate_text(up2, 14)}({ui2})"
-                + (f" 외 {len(unknowns) - 1}건" if len(unknowns) > 1 else "")
-            )
-        if not lack_lines:
-            lack_lines.append("후보와 관련해 규칙 없음·판단 정보 부족 항목이 없습니다.")
-
-        tk.Label(
-            info_lack_box,
-            text=" | ".join(lack_lines) + " (전체 상세 창에서 확인)",
-            bg=_COLORS["unknown_bg"],
-            fg=_COLORS["muted"],
-            font=(_FONT_FAMILY, 8),
-            anchor="w",
-            wraplength=760,
-            justify="left",
-        ).pack(fill="x", pady=(2, 0))
-
         # 4) Split: Skin Fit (left) + Routine Placements (right)
         split_row = tk.Frame(res_root, bg=_COLORS["surface"])
-        split_row.grid(row=3, column=0, sticky="ew", pady=(0, 4))
+        split_row.grid(row=4, column=0, sticky="ew", pady=(0, 4))
         split_row.columnconfigure(0, weight=1, uniform="sp")
         split_row.columnconfigure(1, weight=1, uniform="sp")
 
@@ -1284,7 +1271,15 @@ def create_purchase_tab(
         _make_badge(fit_head, fit_label, fit_kind).pack(side="right")
 
         reasons = skin_fit.get("reasons", [])
-        if not reasons:
+        if fit_status == "unknown":
+            tk.Label(
+                fit_box,
+                text=f"미확인 항목 {len(reasons)}건 · 전체 상세 보기",
+                bg=_COLORS["mini_bg"],
+                fg=_COLORS["muted"],
+                font=(_FONT_FAMILY, 8),
+            ).pack(anchor="w")
+        elif not reasons:
             tk.Label(
                 fit_box,
                 text="확인된 부적합·정보 부족 사유가 없습니다.",
@@ -1322,7 +1317,7 @@ def create_purchase_tab(
         place_box.grid(row=0, column=1, sticky="nsew", padx=(4, 0))
         tk.Label(
             place_box,
-            text="예상 루틴 위치",
+            text="기본 시간대 배치 · 주간 설정 미반영",
             bg=_COLORS["mini_bg"],
             fg=_COLORS["primary"],
             font=(_FONT_FAMILY, 9, "bold"),
@@ -1402,15 +1397,12 @@ def create_purchase_tab(
 
         # 5) Notes (returned order) + Disclaimer
         notes_box = tk.Frame(res_root, bg=_COLORS["empty_bg"], padx=10, pady=3)
-        notes_box.grid(row=4, column=0, sticky="ew")
+        notes_box.grid(row=5, column=0, sticky="ew")
         notes = result.get("notes", [])
         if notes:
-            shown_notes = " | ".join(_truncate_text(note, 52) for note in notes[:2])
-            if len(notes) > 2:
-                shown_notes += f" 외 {len(notes) - 2}건 (전체 상세 보기에서 확인)"
             tk.Label(
                 notes_box,
-                text=f"참고 메모: {shown_notes}",
+                text=f"판정·루틴 메모 {len(notes)}건 · 전체 상세 보기",
                 bg=_COLORS["empty_bg"],
                 fg=_COLORS["text"],
                 font=(_FONT_FAMILY, 8),
@@ -1528,7 +1520,9 @@ def create_purchase_tab(
         view_state["has_simulated_once"] = True
         view_state["match_page"] = 0
         view_state["placement_page"] = 0
+        lookup = actions.get("find_guidance")
         view_state["preview"] = {
+            "guidance": lookup(snapshot_state, candidate=result["candidate"]) if lookup else [],
             "draft_key": draft_key,
             "state_key": state_key,
             "state": snapshot_state,

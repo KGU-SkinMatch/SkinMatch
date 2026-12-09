@@ -21,9 +21,11 @@ from typing import Any, Callable
 
 from src.backend.analysis import analyze_products
 from src.backend.catalog import load_catalog
+from src.backend.guidance import find_guidance, load_guidance
 from src.backend.routine import build_routine
 from src.backend.simulation import simulate_purchase
 from src.backend.storage import add_product, load_user_state, remove_product, set_skin_type
+from src.backend.weekly_routine import build_weekly_routine, load_preferences, save_preferences
 from src.frontend.analysis_tab import create_analysis_tab
 from src.frontend.purchase_tab import create_purchase_tab
 from src.frontend.vanity_tab import create_vanity_tab
@@ -215,6 +217,22 @@ class SkinMatchApp:
         notebook = ttk.Notebook(self.root, style="App.TNotebook")
         notebook.pack(fill="both", expand=True)
         actions = build_actions(self.save_path)
+        actions["analysis"].update(
+            build_weekly_routine=build_weekly_routine,
+            load_routine_preferences=functools.partial(load_preferences, save_path=self.save_path),
+            save_routine_preferences=functools.partial(save_preferences, save_path=self.save_path),
+        )
+        try:
+            guidance = load_guidance(catalog)
+        except (ValueError, OSError):
+            messagebox.showwarning(
+                "참고 안내",
+                "참고 안내를 불러오지 못했습니다. 제품 등록과 기존 분석은 사용할 수 있습니다.",
+                parent=self.root,
+            )
+        else:
+            for name in ("analysis", "purchase"):
+                actions[name]["find_guidance"] = functools.partial(find_guidance, guidance=guidance)
         creators = (
             (create_vanity_tab, actions["vanity"]),
             (create_analysis_tab, actions["analysis"]),

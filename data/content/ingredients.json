@@ -276,7 +276,13 @@
       "Retinaldehyde",
       "레티날"
     ],
-    "preferred_times": [],
+    "preferred_times": [
+      {
+        "time": "pm",
+        "source": "AAD Retinoid or retinol? | https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol | DermNet 국소 레티노이드의 레티날데하이드 분류 | https://dermnetnz.org/topics/topical-retinoids",
+        "conditions": "화장품용 국소 레티날에 대한 성분군 지침입니다. 제품 안내를 우선합니다."
+      }
+    ],
     "skin_fit": {}
   },
   {
@@ -325,6 +331,11 @@
         "status": "recommended",
         "reason": "다이메티콘을 포함한 가벼운 보습제는 복합성 피부의 건조 부위에서 수분 손실을 줄이는 데 도움이 될 수 있습니다.",
         "source": "StatPearls, Moisturizers | Combination Skin / DermNet, Barrier cream | https://www.ncbi.nlm.nih.gov/sites/books/NBK545171/ | https://dermnetnz.org/topics/barrier-cream"
+      },
+      "dry": {
+        "status": "recommended",
+        "reason": "건성 피부용 보습 크림·연고를 선택할 때 참고할 수 있는 성분입니다. 제품 전체의 제형을 함께 확인하세요.",
+        "source": "AAD 건성 피부 관리 | What skin care products are best for dry skin? | https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
       }
     }
   },
@@ -356,6 +367,81 @@
     "category": "보습·장벽",
     "aliases": [
       "Sodium Hyaluronate"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "petrolatum",
+    "name": "페트롤라툼",
+    "category": "보습·장벽",
+    "aliases": [
+      "Petrolatum",
+      "Petroleum Jelly",
+      "바셀린"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "dry": {
+        "status": "recommended",
+        "reason": "건성 피부용 보습 크림·연고를 선택할 때 참고할 수 있는 성분입니다. 제품 전체의 제형을 함께 확인하세요.",
+        "source": "AAD 건성 피부 관리 | What skin care products are best for dry skin? | https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
+      }
+    }
+  },
+  {
+    "id": "mineral-oil",
+    "name": "미네랄오일",
+    "category": "보습·장벽",
+    "aliases": [
+      "Mineral Oil",
+      "Paraffinum Liquidum"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "dry": {
+        "status": "recommended",
+        "reason": "건성 피부용 보습 크림·연고를 선택할 때 참고할 수 있는 성분입니다. 제품 전체의 제형을 함께 확인하세요.",
+        "source": "AAD 건성 피부 관리 | What skin care products are best for dry skin? | https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
+      }
+    }
+  },
+  {
+    "id": "shea-butter",
+    "name": "시어버터",
+    "category": "보습·장벽",
+    "aliases": [
+      "Shea Butter",
+      "Butyrospermum Parkii Butter",
+      "시어버터나무버터"
+    ],
+    "preferred_times": [],
+    "skin_fit": {
+      "dry": {
+        "status": "recommended",
+        "reason": "건성 피부용 보습 크림·연고를 선택할 때 참고할 수 있는 성분입니다. 제품 전체의 제형을 함께 확인하세요.",
+        "source": "AAD 건성 피부 관리 | What skin care products are best for dry skin? | https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
+      }
+    }
+  },
+  {
+    "id": "capryloyl-salicylic-acid",
+    "name": "카프릴로일살리실릭애씨드",
+    "category": "각질 관리",
+    "aliases": [
+      "Capryloyl Salicylic Acid",
+      "LHA"
+    ],
+    "preferred_times": [],
+    "skin_fit": {}
+  },
+  {
+    "id": "lactobionic-acid",
+    "name": "락토바이오닉애씨드",
+    "category": "각질 관리",
+    "aliases": [
+      "Lactobionic Acid",
+      "락토바이오닉산"
     ],
     "preferred_times": [],
     "skin_fit": {}

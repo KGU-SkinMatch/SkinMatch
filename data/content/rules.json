@@ -28,5 +28,93 @@
     "reason": "글라이콜릭산을 처음 사용하는 단계에서는 살리실산 등 다른 각질 제거제와 겹쳐 사용할 경우 과도한 자극이 발생할 수 있습니다.",
     "fix": "글라이콜릭산을 처음 사용하는 기간에는 살리실산 각질 제거 제품과 겹쳐 사용하는 것을 피하는 방법을 고려하세요. 이후 사용 여부는 제품별 사용 지침과 피부 반응을 확인하세요.",
     "source": "Cleveland Clinic, Glycolic Acid: Benefits for Skin and How To Use | 도입 시 병용 안내 | https://health.clevelandclinic.org/glycolic-acid | 새 제품 도입기에 한정된 참고 안내. 현재 입력으로 사용 시작 시점이나 적응 여부를 확인할 수 없다. 자동 루틴 배치 금지 제약으로 사용하지 않는다. 시술용 복합 제형의 결과는 가정용 제품 병용에 적용하지 않는다."
+  },
+  {
+    "pair": [
+      "retinol",
+      "ascorbic-acid"
+    ],
+    "level": "caution",
+    "reason": "두 활성 제품에서 자극이 겹칠 수 있습니다.",
+    "fix": "하나씩 시작하거나 제품 안내에 따라 비타민 C는 아침, 레티놀은 저녁에 쓰는 방법을 고려하세요.",
+    "source": "Cleveland Clinic | https://my.clevelandclinic.org/health/treatments/23293-retinol | Retinol and vitamin C. 복합 제형과 구분.",
+    "conditions": "아스코르브산 비타민 C 제품과 레티놀 제품을 별도로 새로 도입할 때"
+  },
+  {
+    "pair": [
+      "glycolic-acid",
+      "lactic-acid"
+    ],
+    "level": "caution",
+    "reason": "각질 제거를 겹치면 자극이나 건조함이 심해질 수 있습니다.",
+    "fix": "같은 부위에 겹쳐 쓰기 전에 두 제품의 사용법을 확인하세요.",
+    "source": "Cleveland Clinic | https://health.clevelandclinic.org/glycolic-acid | 도입기 안내에서 락틱산 명시.",
+    "conditions": "글라이콜릭산 도입기에 두 제품을 각질 제거 목적으로 쓸 때"
+  },
+  {
+    "pair": [
+      "glycolic-acid",
+      "ascorbic-acid"
+    ],
+    "level": "caution",
+    "reason": "새 활성 제품을 겹쳐 쓰면 자극이 생길 수 있습니다.",
+    "fix": "한 번에 여러 활성 제품을 시작하기보다 하나씩 도입하는 방법을 고려하세요.",
+    "source": "Cleveland Clinic | https://health.clevelandclinic.org/glycolic-acid | 비타민 C 세럼 대상. 유도체나 모든 제형에 확대하지 않음.",
+    "conditions": "글라이콜릭산 도입기에 별도의 아스코르브산 세럼을 함께 쓸 때"
+  },
+  {
+    "pair": [
+      "retinol",
+      "lactic-acid"
+    ],
+    "level": "caution",
+    "reason": "레티놀을 쓰면서 각질을 제거하면 건조함이나 자극이 심해질 수 있습니다.",
+    "fix": "제품 사용법과 피부 반응을 확인하세요.",
+    "source": "AAD 가정용 각질 제거 | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home | 성분의 각질 제거 용도 | https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids | 성분군 지침 적용. 직접 병용 시험이 아님.",
+    "conditions": "레티놀을 사용하면서 락틱산 함유 별도 제품을 피부에 남기는 각질 제거제로 같은 부위에 쓸 때"
+  },
+  {
+    "pair": [
+      "retinol",
+      "mandelic-acid"
+    ],
+    "level": "caution",
+    "reason": "레티놀을 쓰면서 각질을 제거하면 건조함이나 자극이 심해질 수 있습니다.",
+    "fix": "제품 사용법과 피부 반응을 확인하세요.",
+    "source": "AAD 가정용 각질 제거 | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home | 성분의 각질 제거 용도 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9905273/ | 성분군 지침 적용. 직접 병용 시험이 아님.",
+    "conditions": "레티놀을 사용하면서 만델릭산 함유 별도 제품을 피부에 남기는 각질 제거제로 같은 부위에 쓸 때"
+  },
+  {
+    "pair": [
+      "retinol",
+      "gluconolactone"
+    ],
+    "level": "caution",
+    "reason": "레티놀을 쓰면서 각질을 제거하면 건조함이나 자극이 심해질 수 있습니다.",
+    "fix": "제품 사용법과 피부 반응을 확인하세요.",
+    "source": "AAD 가정용 각질 제거 | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home | 성분의 각질 제거 용도 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9905273/ | 성분군 지침 적용. 직접 병용 시험이 아님.",
+    "conditions": "레티놀을 사용하면서 글루코노락톤 함유 별도 제품을 피부에 남기는 각질 제거제로 같은 부위에 쓸 때"
+  },
+  {
+    "pair": [
+      "retinol",
+      "capryloyl-salicylic-acid"
+    ],
+    "level": "caution",
+    "reason": "레티놀을 쓰면서 각질을 제거하면 건조함이나 자극이 심해질 수 있습니다.",
+    "fix": "제품 사용법과 피부 반응을 확인하세요.",
+    "source": "AAD 가정용 각질 제거 | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home | 성분의 각질 제거 용도 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9905273/ | 성분군 지침 적용. 직접 병용 시험이 아님.",
+    "conditions": "레티놀을 사용하면서 카프릴로일살리실릭애씨드 함유 별도 제품을 피부에 남기는 각질 제거제로 같은 부위에 쓸 때"
+  },
+  {
+    "pair": [
+      "retinol",
+      "lactobionic-acid"
+    ],
+    "level": "caution",
+    "reason": "레티놀을 쓰면서 각질을 제거하면 건조함이나 자극이 심해질 수 있습니다.",
+    "fix": "제품 사용법과 피부 반응을 확인하세요.",
+    "source": "AAD 가정용 각질 제거 | https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home | 성분의 각질 제거 용도 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9905273/ | 성분군 지침 적용. 직접 병용 시험이 아님.",
+    "conditions": "레티놀을 사용하면서 락토바이오닉애씨드 함유 별도 제품을 피부에 남기는 각질 제거제로 같은 부위에 쓸 때"
   }
 ]

@@ -102,6 +102,10 @@ def _index_catalog(catalog: dict) -> tuple[dict, dict]:
             _require_text(rule[field], f"{location}.{field}")
         if rule["level"] not in _RULE_ORDER:
             raise ValueError(f"{location}.level: unknown rule level")
+        if "conditions" in rule:
+            if rule["level"] != "caution":
+                raise ValueError(f"{location}.conditions: allowed only for caution")
+            _require_text(rule["conditions"], f"{location}.conditions")
         rule_by_pair[key] = rule
     return ingredient_by_id, rule_by_pair
 
@@ -152,6 +156,8 @@ def _analyze_pairs(products: list, rule_by_pair: dict) -> dict:
                 matched.add(key)
                 rule_copy = {field: rule[field] for field in _RULE_TEXT_FIELDS}
                 rule_copy["pair"] = rule["pair"].copy()
+                if "conditions" in rule:
+                    rule_copy["conditions"] = rule["conditions"]
                 matches.append({"product_ids": pair.copy(), "rule": rule_copy})
         if not matched:
             unruled_pairs.append(pair)
