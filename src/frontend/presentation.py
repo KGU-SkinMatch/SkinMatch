@@ -5,6 +5,8 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Any
 
+from .windows_ime import sync_composition_font
+
 IVORY = "#FAF7F0"
 MINT = "#DBEEE7"
 PEACH = "#F8E8DD"
@@ -69,6 +71,7 @@ def input_field(parent, variable):
     entry.grid(row=0, column=0, sticky="ew", padx=9, ipady=5)
     entry.bind("<FocusIn>", lambda _: frame.configure(highlightbackground=INK), add="+")
     entry.bind("<FocusOut>", lambda _: frame.configure(highlightbackground=BORDER), add="+")
+    sync_composition_font(entry)
     return frame, entry
 
 
