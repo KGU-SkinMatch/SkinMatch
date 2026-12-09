@@ -16,6 +16,9 @@ from tkinter import font as tkfont
 from tkinter import messagebox, ttk
 from typing import Any, Callable
 
+from .presentation import _draw_bottle, _round_rect, bottle_still_life, center_dialog, input_field
+from .presentation import filter_ingredients as _filter_ingredients
+
 # Design tokens aligned with SkinMatch_UI_Design_v1.html (00 디자인 시스템).
 # Values match the FE2 analysis tab so both tabs share one palette.
 _COLORS = {
@@ -143,20 +146,6 @@ def _page_slice(items: list, page: int, size: int) -> tuple[list, int, int]:
     return items[start : start + size], page, total_pages
 
 
-def _filter_ingredients(ingredients: list[dict[str, Any]], query: str) -> list[dict[str, Any]]:
-    """Return ingredients whose name, aliases or ID contain ``query`` (case-insensitive)."""
-    needle = query.strip().casefold()
-    if not needle:
-        return list(ingredients)
-    result = []
-    for ingredient in ingredients:
-        haystack = [ingredient.get("name", ""), ingredient.get("id", "")]
-        haystack.extend(ingredient.get("aliases", []))
-        if any(needle in str(text).casefold() for text in haystack):
-            result.append(ingredient)
-    return result
-
-
 def _filter_products(products: list[dict[str, Any]], category: str) -> list[dict[str, Any]]:
     """Return products of ``category`` in stored order (``all`` keeps every product)."""
     if category == _ALL_CATEGORIES:
@@ -202,30 +191,9 @@ def _gradient_color(stops: list[tuple[float, str]], position: float) -> str:
     return stops[-1][1]
 
 
-def _rounded_points(x1: float, y1: float, x2: float, y2: float, radius: float) -> list[float]:
-    """Polygon points of a rounded rectangle (clockwise, screen coordinates)."""
-    radius = max(0.0, min(radius, (x2 - x1) / 2, (y2 - y1) / 2))
-    corners = [
-        (x1 + radius, y1 + radius, 180),
-        (x2 - radius, y1 + radius, 270),
-        (x2 - radius, y2 - radius, 0),
-        (x1 + radius, y2 - radius, 90),
-    ]
-    points: list[float] = []
-    for cx, cy, start in corners:
-        for step in range(9):
-            angle = math.radians(start + step * 90 / 8)
-            points.extend((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
-    return points
-
-
 # ---------------------------------------------------------------------------
 # Rounded widgets (Canvas based, standard library only)
 # ---------------------------------------------------------------------------
-
-
-def _round_rect(canvas: tk.Canvas, x1: float, y1: float, x2: float, y2: float, radius: float, **options: Any) -> int:
-    return canvas.create_polygon(_rounded_points(x1, y1, x2, y2, radius), **options)
 
 
 # kind -> (fill, border, text colour, hover fill, bold)
@@ -561,37 +529,6 @@ class _ScrollArea(tk.Frame):
 # ---------------------------------------------------------------------------
 
 
-def _draw_bottle(canvas: tk.Canvas, center_x: float, bottom: float, scale: float, shape: str, color: str, tags: str) -> None:
-    """Draw a bottle in the design's 120×140 viewBox, anchored at its bottom centre."""
-
-    def box(x1: float, y1: float, x2: float, y2: float) -> tuple[float, float, float, float]:
-        return (
-            center_x + (x1 - 60) * scale, bottom + (y1 - 132) * scale,
-            center_x + (x2 - 60) * scale, bottom + (y2 - 132) * scale,
-        )
-
-    canvas.create_oval(*box(15, 121, 105, 135), fill="#DCE5DF", outline="", tags=tags)
-    if shape == "jar":
-        _round_rect(canvas, *box(21, 66, 99, 123), 14 * scale, fill=color, outline="", tags=tags)
-        _round_rect(canvas, *box(18, 48, 102, 73), 8 * scale, fill="#E7DDD0", outline="", tags=tags)
-    elif shape == "dropper":
-        _round_rect(canvas, *box(35, 49, 85, 124), 13 * scale, fill=color, outline="", tags=tags)
-        _round_rect(canvas, *box(46, 31, 74, 53), 4 * scale, fill="#E8E2D7", outline="", tags=tags)
-        _round_rect(canvas, *box(52, 10, 68, 34), 8 * scale, fill="#385E55", outline="", tags=tags)
-    elif shape == "pouch":
-        _round_rect(canvas, *box(28, 34, 92, 124), 16 * scale, fill=color, outline="", tags=tags)
-        _round_rect(canvas, *box(28, 28, 92, 42), 4 * scale, fill="#E6E0EF", outline="", tags=tags)
-    else:  # tall
-        _round_rect(canvas, *box(36, 30, 84, 124), 12 * scale, fill=color, outline="", tags=tags)
-        _round_rect(canvas, *box(43, 13, 77, 36), 5 * scale, fill="#E6E0D7", outline="", tags=tags)
-    _round_rect(canvas, *box(45, 81, 75, 106), 2 * scale, fill="#FFFFFF", outline="", tags=tags)
-    for x1, y, x2 in ((50, 88, 70), (54, 93, 66), (57, 98, 63)):
-        left_x, line_y, right_x, _ = box(x1, y, x2, y)
-        canvas.create_line(left_x, line_y, right_x, line_y, fill="#58766B", width=max(1, scale * 1.4), tags=tags)
-    left, top, _right, low = box(40, 57, 40, 75)
-    canvas.create_line(left, top, left, low, fill="#FFFFFF", width=max(1, 3 * scale), capstyle="round", tags=tags)
-
-
 def _draw_mascot(canvas: tk.Canvas, center_x: float, bottom: float, scale: float, tags: str) -> None:
     """Draw Lumi, the serum mascot, in the design's 160×150 viewBox."""
 
@@ -759,42 +696,6 @@ def create_vanity_tab(
             font=(_FONT_FAMILY, 9, "bold"), anchor="w",
         )
 
-    def _entry_field(
-        master: tk.Misc, variable: tk.StringVar, trailing: str = "", placeholder: str = "",
-    ) -> tuple[_RoundPanel, tk.Entry]:
-        field = _RoundPanel(master, fill=_COLORS["field_bg"], border=_COLORS["field_border"], radius=px(9), pad=px(2))
-        entry = tk.Entry(
-            field.body, textvariable=variable, font=(_FONT_FAMILY, 10), relief="flat", bd=0,
-            bg=_COLORS["field_bg"], fg=_COLORS["text"], insertbackground=_COLORS["text"], highlightthickness=0,
-        )
-        entry.pack(side="left", fill="x", expand=True, padx=(px(8), px(4)), ipady=px(4))
-        if trailing:
-            tk.Label(
-                field.body, text=trailing, bg=_COLORS["field_bg"], fg=_COLORS["muted"], font=(_FONT_FAMILY, 10),
-            ).pack(side="right", padx=(0, px(8)))
-        # Placeholder is a separate label, so the variable never holds the hint text.
-        hint = tk.Label(
-            field.body, text=placeholder, bg=_COLORS["field_bg"], fg="#9AA79F", font=(_FONT_FAMILY, 10),
-            cursor="xterm",
-        )
-        hint.bind("<Button-1>", lambda _event: entry.focus_set())
-
-        def _update_hint(*_args: Any) -> None:
-            if placeholder and not variable.get() and root_frame.focus_get() is not entry:
-                hint.place(x=px(9), rely=0.5, anchor="w")
-            else:
-                hint.place_forget()
-
-        def _focus(active: bool) -> None:
-            field.set_colors(border=_COLORS["primary"] if active else _COLORS["field_border"])
-            root_frame.after_idle(_update_hint)
-
-        entry.bind("<FocusIn>", lambda _event: _focus(True))
-        entry.bind("<FocusOut>", lambda _event: _focus(False))
-        variable.trace_add("write", _update_hint)
-        _update_hint()
-        return field, entry
-
     def _chip(master: tk.Misc, text: str, command: Callable[[], None], size: int = 9) -> _RoundButton:
         return _RoundButton(
             master, text, command, kind="chip", size=size, padx=px(11), pady=px(4), pill=True,
@@ -891,7 +792,7 @@ def create_vanity_tab(
 
     _field_label(form, "제품명").grid(row=0, column=0, sticky="w", pady=(px(2), 0))
     name_var = tk.StringVar()
-    name_field, name_entry = _entry_field(form, name_var, placeholder="제품명을 입력하세요")
+    name_field, name_entry = input_field(form, name_var)
     name_field.grid(row=1, column=0, sticky="ew", pady=(px(3), px(8)))
 
     _field_label(form, "제품 종류").grid(row=2, column=0, sticky="w")
@@ -923,14 +824,14 @@ def create_vanity_tab(
 
     ingredient_head = tk.Frame(form, bg=surface)
     ingredient_head.grid(row=4, column=0, sticky="ew")
-    _field_label(ingredient_head, "주요 성분 · 복수 선택").pack(side="left")
+    _field_label(ingredient_head, "성분 검색 · 복수 선택").pack(side="left")
     selected_count_label = tk.Label(
         ingredient_head, text="", bg=surface, fg=_COLORS["primary"], font=(_FONT_FAMILY, 9, "bold"),
     )
     selected_count_label.pack(side="right")
 
     search_var = tk.StringVar()
-    search_field, search_entry = _entry_field(form, search_var, trailing="⌕", placeholder="성분명 검색 (한글·영문)")
+    search_field, search_entry = input_field(form, search_var)
     search_field.grid(row=5, column=0, sticky="ew", pady=(px(3), px(6)))
 
     ingredient_grid = tk.Frame(form, bg=surface, height=px(30))
@@ -1177,7 +1078,7 @@ def create_vanity_tab(
         else:
             # Both widgets stay gridded in one cell; stacking order picks the visible one.
             cards_scroll.lift()
-            card_layout["cards"] = [_render_card(product) for product in page_items]
+            card_layout["cards"] = [_render_card(product, compact=len(page_items) > 3) for product in page_items]
             _layout_cards(force=True)
             # Scroll after the new cards have their size.
             root_frame.after_idle(cards_scroll.scroll_to_top)
@@ -1199,7 +1100,7 @@ def create_vanity_tab(
         empty_title.configure(text=title)
         empty_subtitle.configure(text=subtitle)
 
-    def _render_card(product: dict[str, Any]) -> _RoundPanel:
+    def _render_card(product: dict[str, Any], *, compact: bool) -> _RoundPanel:
         selected = product["id"] == view["selected_product_id"]
         bg = _COLORS["card_selected_bg"] if selected else surface
         card = _RoundPanel(
@@ -1211,7 +1112,8 @@ def create_vanity_tab(
 
         category = product.get("category", "other")
         shape, color = _CATEGORY_ART.get(category, _CATEGORY_ART["other"])
-        art = tk.Canvas(card.body, height=px(66), bg=bg, highlightthickness=0, bd=0, cursor="hand2")
+        height = 76 if compact else 106
+        art = tk.Canvas(card.body, height=px(height), bg=bg, highlightthickness=0, bd=0, cursor="hand2")
         art.pack(fill="x")
 
         def _draw_art(_event: tk.Event | None = None, canvas: tk.Canvas = art) -> None:
@@ -1222,6 +1124,7 @@ def create_vanity_tab(
             _round_rect(canvas, 0, 0, width, height, px(11), fill=_COLORS["art_bg"], outline="")
             canvas.create_oval(width * 0.2, height * 0.35, width * 0.8, height * 1.15,
                                fill=_COLORS["art_glow"], outline="")
+            canvas.create_oval(width * .62, height * .16, width * .68, height * .28, fill="#FFFFFF", outline="")
             canvas.create_rectangle(0, height - px(4), width, height, fill=_COLORS["art_band"], outline="")
             _draw_bottle(canvas, width / 2, height - px(6), (height - px(8)) / 128, shape, color, "bottle")
 
@@ -1242,8 +1145,8 @@ def create_vanity_tab(
         )
         detail_label.pack(side="right")
         name_label = tk.Label(
-            info, text=_truncate_text(product.get("name", ""), 40), bg=bg, fg=_COLORS["text"],
-            font=(_FONT_FAMILY, 10, "bold"), anchor="w", justify="left",
+            info, text=product.get("name", ""), bg=bg, fg=_COLORS["text"],
+            font=(_FONT_FAMILY, 11, "bold"), anchor="w", justify="left",
         )
         name_label.pack(fill="x")
         id_label = None
@@ -1389,15 +1292,18 @@ def create_vanity_tab(
         dialog = tk.Toplevel(root_frame)
         dialog.title("제품 상세")
         dialog.configure(bg=surface, padx=px(22), pady=px(18))
-        dialog.transient(root_frame.winfo_toplevel())
         dialog.resizable(False, False)
+        name = product["name"]
+        if product["id"] in view.get("duplicate_ids", set()):
+            name = f"{name} ({product['id']})"
+        bottle_still_life(dialog, background=surface).grid(row=0, column=0, sticky="w")
+        tk.Label(dialog, text=name, bg=surface, fg=_COLORS["primary"], font=(_FONT_FAMILY, 15, "bold"),
+                 wraplength=px(315), justify="left", anchor="w").grid(row=0, column=1, sticky="w", padx=(px(10), 0))
         rows = [
-            ("제품명", product.get("name", "")),
-            ("제품 ID", product.get("id", "")),
             ("제품 종류", _CATEGORY_LABELS.get(product.get("category"), product.get("category", ""))),
             ("주요 성분", _ingredient_names(product.get("ingredient_ids", []), name_by_id)),
         ]
-        for row, (label, value) in enumerate(rows):
+        for row, (label, value) in enumerate(rows, start=1):
             tk.Label(
                 dialog, text=label, bg=surface, fg=_COLORS["muted"], font=(_FONT_FAMILY, 9, "bold"),
             ).grid(row=row, column=0, sticky="nw", padx=(0, px(14)), pady=px(4))
@@ -1407,8 +1313,8 @@ def create_vanity_tab(
             ).grid(row=row, column=1, sticky="w", pady=px(4))
         _RoundButton(
             dialog, "닫기", dialog.destroy, kind="primary", size=9, padx=px(16), pady=px(5), radius=px(9),
-        ).grid(row=len(rows), column=0, columnspan=2, sticky="e", pady=(px(12), 0))
-        dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        ).grid(row=len(rows) + 1, column=0, columnspan=2, sticky="e", pady=(px(12), 0))
+        center_dialog(dialog, root_frame)
         dialog.grab_set()
 
     search_var.trace_add("write", _on_search)

@@ -26,6 +26,7 @@ from src.backend.simulation import simulate_purchase
 from src.backend.storage import add_product, load_user_state, remove_product, set_skin_type
 from src.frontend.analysis_tab import create_analysis_tab
 from src.frontend.purchase_tab import create_purchase_tab
+from src.frontend.presentation import FONT, INK, IVORY, MINT, configure_theme
 from src.frontend.vanity_tab import create_vanity_tab
 
 _TITLE = "SkinMatch"
@@ -192,10 +193,7 @@ class SkinMatchApp:
         root.geometry(_DEFAULT_SIZE)
         root.minsize(*_MIN_SIZE)
         root.configure(bg=_COLORS["bg_ivory"])
-        # Custom style names keep the theme of the tabs' own ttk widgets unchanged.
-        style = ttk.Style(root)
-        style.configure("App.TNotebook", padding=0)
-        style.configure("App.TNotebook.Tab", font=(_FONT_FAMILY, 10, "bold"), padding=(18, 6))
+        configure_theme(root)
         self.start()
 
     def start(self) -> None:
@@ -212,6 +210,12 @@ class SkinMatchApp:
 
     def _build_tabs(self, catalog: dict[str, Any], state: dict[str, Any]) -> None:
         self.app_state = AppState(state, on_refresh_error=self._show_refresh_error)
+        navigation = tk.Frame(self.root, bg=INK, padx=22, pady=7)
+        navigation.pack(fill="x")
+        tk.Label(navigation, text="SkinMatch", bg=INK, fg=IVORY,
+                 font=(FONT, 16, "bold")).pack(side="left")
+        tk.Label(navigation, text="Personal Beauty Lab", bg=INK, fg=MINT,
+                 font=(FONT, 10)).pack(side="left", padx=(10, 22))
         notebook = ttk.Notebook(self.root, style="App.TNotebook")
         notebook.pack(fill="both", expand=True)
         actions = build_actions(self.save_path)
@@ -226,7 +230,27 @@ class SkinMatchApp:
             )
             notebook.add(frame, text=label)
             self.app_state.register(refresh)
-        notebook.select(0)  # 내 화장대 first; no handler is bound to tab changes.
+        buttons = []
+        for index, label in enumerate(TAB_LABELS):
+            button = tk.Button(
+                navigation, text=label, command=lambda i=index: notebook.select(i),
+                bg=INK, fg=IVORY, activebackground=MINT, activeforeground=INK,
+                highlightbackground=INK, highlightcolor=IVORY, highlightthickness=1,
+                font=(FONT, 10, "bold"), padx=11, pady=4, bd=0, relief="flat", cursor="hand2",
+            )
+            button.pack(side="left", padx=3)
+            button.bind("<Return>", lambda _, target=button: target.invoke())
+            buttons.append(button)
+
+        def mark_active(_event=None):
+            selected = notebook.index("current")
+            for index, button in enumerate(buttons):
+                active = index == selected
+                button.configure(bg=MINT if active else INK, fg=INK if active else IVORY)
+
+        notebook.bind("<<NotebookTabChanged>>", mark_active, add="+")
+        notebook.select(0)
+        mark_active()
         self.notebook = notebook
 
     def _build_error_screen(self, result: StartupResult) -> None:

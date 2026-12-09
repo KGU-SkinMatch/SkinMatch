@@ -6,13 +6,18 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from typing import Any, Callable
 
+from .presentation import (
+    BORDER, IVORY, MINT, PEACH, SURFACE, bottle_still_life, center_dialog, input_field, scrollable_list, wrap_to_width,
+)
+from .presentation import filter_ingredients as _filter_ingredients
+
 # Design tokens aligned with SkinMatch_UI_Design_v1.html (00 디자인 시스템)
 _COLORS = {
-    "bg_ivory": "#FAF8F3",
-    "surface": "#FFFFFF",
-    "border": "#E3E7DF",
+    "bg_ivory": IVORY,
+    "surface": SURFACE,
+    "border": BORDER,
     "border_alt": "#CBD8CC",
-    "header_bg": "#D9EEE7",
+    "header_bg": MINT,
     "primary": "#254D46",
     "text": "#25413B",
     "text_sub": "#395C53",
@@ -34,7 +39,7 @@ _COLORS = {
     "unknown_bg": "#EEEEEE",
     "unknown_fg": "#555555",
     "compare_before_bg": "#EDF5EF",
-    "compare_after_bg": "#FCECE3",
+    "compare_after_bg": PEACH,
     "mini_bg": "#F1EEE9",
     "am_bg": "#FFF3DF",
     "pm_bg": "#EEEBF7",
@@ -102,7 +107,6 @@ _CONFIRMED_BANNER_TEXT = "내 화장대에 추가했습니다."
 _INVALIDATED_BANNER_TEXT = "다시 시뮬레이션해 주세요."
 
 _INGREDIENT_PAGE_SIZE = 6
-_MATCH_PAGE_SIZE = 2
 _PLACEMENT_PAGE_SIZE = 3
 
 
@@ -129,19 +133,6 @@ def _state_signature(state: dict[str, Any]) -> tuple[Any, ...]:
         for p in state.get("products", [])
     )
     return (state.get("skin_type"), products_sig)
-
-
-def _filter_ingredients(ingredients: list[dict[str, Any]], query: str) -> list[dict[str, Any]]:
-    needle = query.strip().casefold()
-    if not needle:
-        return list(ingredients)
-    matched: list[dict[str, Any]] = []
-    for item in ingredients:
-        haystack = [item.get("name", ""), item.get("id", "")]
-        haystack.extend(item.get("aliases", []))
-        if any(needle in str(part).casefold() for part in haystack):
-            matched.append(item)
-    return matched
 
 
 def _build_purchase_product_labels(
@@ -270,7 +261,6 @@ def create_purchase_tab(
         "banner": ("info", "후보 제품 정보를 입력하고 시뮬레이션을 실행하세요."),
         "empty_title": "구매 전 미리 확인하세요",
         "empty_subtitle": "후보 제품의 정보를 입력하고 시뮬레이션을 실행하세요.",
-        "match_page": 0,
         "placement_page": 0,
         "open_dialogs": [],
     }
@@ -308,7 +298,8 @@ def create_purchase_tab(
         fg=_COLORS["text_sub"],
         font=(_FONT_FAMILY, 10),
     )
-    subtitle_label.grid(row=1, column=1, sticky="se", pady=(0, 3))
+    subtitle_label.grid(row=2, column=0, sticky="w", pady=(0, 3))
+    bottle_still_life(header_frame).grid(row=0, column=1, rowspan=3, sticky="e")
 
     # --- Banner ---
     banner_frame = tk.Frame(
@@ -435,16 +426,8 @@ def create_purchase_tab(
         fg=_COLORS["text_sub"],
         font=(_FONT_FAMILY, 9, "bold"),
     ).grid(row=1, column=0, sticky="w")
-    name_entry = tk.Entry(
-        form_card,
-        textvariable=name_var,
-        bg=_COLORS["field_bg"],
-        fg=_COLORS["text"],
-        relief="solid",
-        bd=1,
-        font=(_FONT_FAMILY, 10),
-    )
-    name_entry.grid(row=2, column=0, sticky="ew", ipady=4, pady=(2, 8))
+    name_field, name_entry = input_field(form_card, name_var)
+    name_field.grid(row=2, column=0, sticky="ew", pady=(2, 8))
 
     tk.Label(
         form_card,
@@ -458,6 +441,7 @@ def create_purchase_tab(
         textvariable=category_var,
         values=[_CATEGORY_PLACEHOLDER, *(label for _, label in _CATEGORIES)],
         state="readonly",
+        style="Lab.TCombobox",
         font=(_FONT_FAMILY, 10),
     )
     category_combo.grid(row=4, column=0, sticky="ew", pady=(2, 8))
@@ -473,16 +457,8 @@ def create_purchase_tab(
     search_row = tk.Frame(form_card, bg=_COLORS["surface"])
     search_row.grid(row=6, column=0, sticky="ew", pady=(2, 4))
     search_row.columnconfigure(0, weight=1)
-    search_entry = tk.Entry(
-        search_row,
-        textvariable=search_var,
-        bg=_COLORS["field_bg"],
-        fg=_COLORS["text"],
-        relief="solid",
-        bd=1,
-        font=(_FONT_FAMILY, 9),
-    )
-    search_entry.grid(row=0, column=0, sticky="ew", ipady=3, padx=(0, 6))
+    search_field, search_entry = input_field(search_row, search_var)
+    search_field.grid(row=0, column=0, sticky="ew", padx=(0, 6))
     tk.Label(
         search_row,
         text="성분명 검색",
@@ -792,9 +768,8 @@ def create_purchase_tab(
         dialog = tk.Toplevel(root_frame)
         _register_dialog(dialog)
         dialog.title("구매 시뮬레이션 전체 상세 내역")
-        dialog.geometry("820x580")
+        center_dialog(dialog, root_frame, (880, 600))
         dialog.configure(bg=_COLORS["bg_ivory"])
-        dialog.transient(root_frame.winfo_toplevel())
 
         box = tk.Frame(dialog, bg=_COLORS["surface"], padx=12, pady=8)
         box.pack(fill="both", expand=True, padx=14, pady=12)
@@ -998,8 +973,8 @@ def create_purchase_tab(
             cursor="hand2",
         ).pack(side="right")
 
-        res_root = tk.Frame(result_body, bg=_COLORS["surface"])
-        res_root.grid(row=0, column=0, sticky="nsew")
+        viewport, res_root = scrollable_list(result_body, _COLORS["surface"], height=310)
+        viewport.grid(row=0, column=0, sticky="nsew")
         res_root.columnconfigure(0, weight=1)
 
         # 1) Compare Bar + Summary Badge (no safety/purchasable wording)
@@ -1035,7 +1010,7 @@ def create_purchase_tab(
         after_box.grid(row=0, column=2, sticky="ew")
         tk.Label(
             after_box,
-            text=f"구매 후 · 가상 비교 ({_truncate_text(cand_label, 22)})",
+            text="후보 추가 시 · 미리보기",
             bg=_COLORS["compare_after_bg"],
             fg=_COLORS["muted"],
             font=(_FONT_FAMILY, 8),
@@ -1044,12 +1019,14 @@ def create_purchase_tab(
         after_line.pack(fill="x")
         tk.Label(
             after_line,
-            text=f"제품 {len(existing_products) + 1}개",
+            text=f"제품 {len(existing_products) + 1}개  ·  +1",
             bg=_COLORS["compare_after_bg"],
             fg=_COLORS["text"],
             font=(_FONT_FAMILY, 10, "bold"),
         ).pack(side="left", padx=(0, 6))
-        _make_badge(after_line, summary_label, summary_kind).pack(side="left")
+        wrap_to_width(tk.Label(after_box, text=cand_label, bg=_COLORS["compare_after_bg"],
+                               fg=_COLORS["text"], justify="left", anchor="w",
+                               font=(_FONT_FAMILY, 10))).pack(fill="x")
 
         # 2) Summary Banner
         sum_bg, sum_fg = {
@@ -1120,17 +1097,11 @@ def create_purchase_tab(
                 anchor="w",
             ).grid(row=1, column=0, sticky="ew", pady=(0, 4))
         else:
-            total_m_pages = max(1, (len(matches) + _MATCH_PAGE_SIZE - 1) // _MATCH_PAGE_SIZE)
-            m_page = min(max(view_state["match_page"], 0), total_m_pages - 1)
-            view_state["match_page"] = m_page
-            m_start = m_page * _MATCH_PAGE_SIZE
-            visible_matches = matches[m_start : m_start + _MATCH_PAGE_SIZE]
-
             m_list = tk.Frame(pair_box, bg=_COLORS["surface"])
             m_list.grid(row=1, column=0, sticky="ew")
             m_list.columnconfigure(0, weight=1)
 
-            for idx, match in enumerate(visible_matches):
+            for idx, match in enumerate(matches):
                 pids = match.get("product_ids", [])
                 p1 = product_labels.get(str(pids[0]), str(pids[0])) if len(pids) >= 1 else ""
                 p2 = product_labels.get(str(pids[1]), str(pids[1])) if len(pids) >= 2 else ""
@@ -1154,61 +1125,22 @@ def create_purchase_tab(
                 top_r.pack(fill="x")
                 tk.Label(
                     top_r,
-                    text=f"{_truncate_text(p1, 18)} × {_truncate_text(p2, 18)} ({i1} × {i2})",
+                    text=f"{p1} × {p2} · {i1} × {i2}",
                     bg=_COLORS["empty_bg"],
                     fg=_COLORS["primary"],
                     font=(_FONT_FAMILY, 9, "bold"),
                 ).pack(side="left")
                 _make_badge(top_r, level_text, level_kind).pack(side="right")
 
-                tk.Label(
+                wrap_to_width(tk.Label(
                     row_card,
-                    text=f"이유: {_truncate_text(str(rule.get('reason', '')), 48)} | 해결: {_truncate_text(str(rule.get('fix', '')), 42)}",
+                    text=f"이유: {rule.get('reason', '')}\n해결: {rule.get('fix', '')}",
                     bg=_COLORS["empty_bg"],
                     fg=_COLORS["text"],
                     font=(_FONT_FAMILY, 8),
                     anchor="w",
-                ).pack(fill="x")
-
-            if total_m_pages > 1:
-                m_pager = tk.Frame(pair_box, bg=_COLORS["surface"])
-                m_pager.grid(row=2, column=0, sticky="ew", pady=(3, 2))
-
-                def _step_matches(delta: int) -> None:
-                    view_state["match_page"] = max(0, min(total_m_pages - 1, view_state["match_page"] + delta))
-                    _render_result_area()
-
-                tk.Button(
-                    m_pager,
-                    text="‹ 이전",
-                    command=lambda: _step_matches(-1),
-                    state="normal" if m_page > 0 else "disabled",
-                    bg=_COLORS["surface"],
-                    fg=_COLORS["primary"],
-                    relief="solid",
-                    bd=1,
-                    padx=6,
-                    font=(_FONT_FAMILY, 8),
-                ).pack(side="left")
-                tk.Label(
-                    m_pager,
-                    text=f"{m_page + 1} / {total_m_pages}",
-                    bg=_COLORS["surface"],
-                    fg=_COLORS["muted"],
-                    font=(_FONT_FAMILY, 8),
-                ).pack(side="left", expand=True)
-                tk.Button(
-                    m_pager,
-                    text="다음 ›",
-                    command=lambda: _step_matches(1),
-                    state="normal" if m_page < total_m_pages - 1 else "disabled",
-                    bg=_COLORS["surface"],
-                    fg=_COLORS["primary"],
-                    relief="solid",
-                    bd=1,
-                    padx=6,
-                    font=(_FONT_FAMILY, 8),
-                ).pack(side="right")
+                    justify="left",
+                )).pack(fill="x")
 
         # Separate section for unruled_pairs & unknown_combinations (DEC-005)
         info_lack_box = tk.Frame(pair_box, bg=_COLORS["unknown_bg"], padx=8, pady=3)
@@ -1435,7 +1367,6 @@ def create_purchase_tab(
         view_state["post_confirm_pending"] = False
         had_preview = view_state["preview"] is not None
         view_state["preview"] = None
-        view_state["match_page"] = 0
         view_state["placement_page"] = 0
         _close_all_dialogs()
 
@@ -1526,7 +1457,6 @@ def create_purchase_tab(
             return
 
         view_state["has_simulated_once"] = True
-        view_state["match_page"] = 0
         view_state["placement_page"] = 0
         view_state["preview"] = {
             "draft_key": draft_key,
@@ -1634,7 +1564,6 @@ def create_purchase_tab(
         _close_all_dialogs()
         had_preview = view_state["preview"] is not None
         view_state["preview"] = None
-        view_state["match_page"] = 0
         view_state["placement_page"] = 0
 
         if view_state["post_confirm_pending"]:

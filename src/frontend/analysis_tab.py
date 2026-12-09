@@ -6,13 +6,17 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Any, Callable
 
+from .presentation import (
+    BORDER, IVORY, MINT, PEACH, SURFACE, bottle_still_life, center_dialog, scrollable_list, wrap_to_width,
+)
+
 # Design tokens aligned with SkinMatch_UI_Design_v1.html (00 디자인 시스템)
 _COLORS = {
-    "bg_ivory": "#FAF8F3",
-    "surface": "#FFFFFF",
-    "border": "#E3E7DF",
+    "bg_ivory": IVORY,
+    "surface": SURFACE,
+    "border": BORDER,
     "border_alt": "#CBD8CC",
-    "header_bg": "#D9EEE7",
+    "header_bg": MINT,
     "mint": "#A9D9CF",
     "primary": "#254D46",
     "text": "#25413B",
@@ -38,8 +42,8 @@ _COLORS = {
     "table_head_fg": "#52665A",
     "matrix_head_bg": "#EEF5F1",
     "mini_bg": "#F1EEE9",
-    "am_bg": "#FFF3DF",
-    "pm_bg": "#EEEBF7",
+    "am_bg": PEACH,
+    "pm_bg": MINT,
     "btn_off_bg": "#E7EAE5",
     "btn_off_fg": "#858E86",
     "empty_bg": "#FAFBF8",
@@ -85,7 +89,6 @@ _NO_RULE_SAFETY_TEXT = "규칙 미등록 조합은 안전 판정하지 않습니
 _RECOMMEND_NOTICE_TEXT = "권장 목록은 병용 안전성이나 구매 적합성을 보장하지 않습니다."
 
 _MATRIX_PAGE_SIZE = 4
-_PAIR_PAGE_SIZE = 2
 _FIT_PAGE_SIZE = 3
 
 
@@ -356,6 +359,41 @@ def _format_routine_preview(
     return am_summary, pm_summary
 
 
+def _routine_cards(parent, routine, product_labels, limit=None):
+    board = tk.Frame(parent, bg=_COLORS["surface"])
+    sections = []
+    for time, color in (("am", PEACH), ("pm", MINT)):
+        group = tk.Frame(board, bg=color, padx=11, pady=8)
+        sections.append(group)
+        tk.Label(group, text=_TIME_LABELS[time], bg=color, fg=_COLORS["primary"],
+                 font=(_FONT_FAMILY, 12, "bold")).pack(anchor="w", pady=(0, 4))
+        slots = [slot for slot in routine.get("slots", []) if slot["time"] == time]
+        products = [(i, product_labels.get(pid, pid), slot["days"]) for slot in slots
+                    for i, pid in enumerate(slot["product_ids"], start=1)]
+        if not products:
+            tk.Label(group, text="배치된 제품 없음", bg=color, fg=_COLORS["muted"]).pack(anchor="w")
+        for step, name, days in products[:limit]:
+            row = tk.Frame(group, bg=_COLORS["surface"], padx=7, pady=4)
+            row.pack(fill="x", pady=2)
+            tk.Label(row, text=f"{step:02}", bg=color, fg=_COLORS["primary"],
+                     font=(_FONT_FAMILY, 9, "bold"), padx=5).pack(side="left", padx=(0, 5))
+            date_text = _format_day_ranges(days)
+            wrap_to_width(tk.Label(row, text=f"{name}  ·  {date_text}" if date_text else name,
+                                   bg=_COLORS["surface"], fg=_COLORS["text"],
+                                   anchor="w", justify="left", font=(_FONT_FAMILY, 10))).pack(
+                side="left", fill="x", expand=True
+            )
+        if limit is not None and len(products) > limit:
+            tk.Label(group, text=f"외 {len(products) - limit}개 · 루틴 상세 보기", bg=color,
+                     fg=_COLORS["muted"], font=(_FONT_FAMILY, 9)).pack(anchor="w")
+
+    board.columnconfigure(0, weight=1, uniform="rut")
+    board.columnconfigure(1, weight=1, uniform="rut")
+    for index, group in enumerate(sections):
+        group.grid(row=0, column=index, sticky="nsew", padx=(0, 4) if index == 0 else (4, 0))
+    return board
+
+
 def create_analysis_tab(
     parent: ttk.Notebook,
     get_state: Callable[[], dict[str, Any]],
@@ -398,7 +436,6 @@ def create_analysis_tab(
         "snapshot": None,  # {"state": ..., "analysis": ..., "routine": ..., "routine_error": ...}
         "error_message": None,
         "matrix_page": 0,
-        "pair_page": 0,
         "fit_page": 0,
         "selected_fit_index": 0,
         "open_dialogs": [],
@@ -448,7 +485,8 @@ def create_analysis_tab(
     subtitle_label.pack(anchor="w")
 
     header_btn_frame = tk.Frame(header_frame, bg=_COLORS["header_bg"])
-    header_btn_frame.grid(row=0, column=1, sticky="e")
+    header_btn_frame.grid(row=0, column=1, sticky="e", padx=(8, 4))
+    bottle_still_life(header_frame).grid(row=0, column=2, sticky="e", padx=(6, 0))
 
     header_action_btn = tk.Button(
         header_btn_frame,
@@ -557,9 +595,8 @@ def create_analysis_tab(
         dialog = tk.Toplevel(root_frame)
         _register_dialog(dialog)
         dialog.title("조합 분석 상세 내역")
-        dialog.geometry("820x580")
+        center_dialog(dialog, root_frame, (880, 600))
         dialog.configure(bg=_COLORS["bg_ivory"])
-        dialog.transient(root_frame.winfo_toplevel())
 
         top_bar = tk.Frame(dialog, bg=_COLORS["bg_ivory"], padx=14, pady=10)
         top_bar.pack(fill="x")
@@ -737,9 +774,8 @@ def create_analysis_tab(
         dialog = tk.Toplevel(root_frame)
         _register_dialog(dialog)
         dialog.title(f"피부 타입({skin_label}) 적합성 및 권장 성분 상세")
-        dialog.geometry("760x540")
+        center_dialog(dialog, root_frame, (800, 570))
         dialog.configure(bg=_COLORS["bg_ivory"])
-        dialog.transient(root_frame.winfo_toplevel())
 
         box = tk.Frame(dialog, bg=_COLORS["surface"], padx=12, pady=8)
         box.pack(fill="both", expand=True, padx=14, pady=12)
@@ -819,7 +855,6 @@ def create_analysis_tab(
         view_state["has_analyzed_once"] = True
         view_state["invalidated"] = False
         view_state["matrix_page"] = 0
-        view_state["pair_page"] = 0
         view_state["fit_page"] = 0
         view_state["selected_fit_index"] = 0
 
@@ -1010,7 +1045,7 @@ def create_analysis_tab(
             (
                 "확인된 충돌 규칙",
                 f"{conflict_count}건",
-                f"미확인 {unknown_count}건 별도 확인",
+                f"분석 대상 제품 {len(products)}개",
                 _COLORS["metric_conflict_bg"],
                 _COLORS["metric_conflict_fg"],
             ),
@@ -1022,8 +1057,8 @@ def create_analysis_tab(
                 _COLORS["metric_caution_fg"],
             ),
             (
-                "분석 대상 제품",
-                f"{len(products)}개",
+                "판단 정보 부족",
+                f"{unknown_count}건",
                 f"피부 타입: {skin_text}",
                 _COLORS["metric_product_bg"],
                 _COLORS["metric_product_fg"],
@@ -1047,7 +1082,7 @@ def create_analysis_tab(
             tk.Label(m_card, text=m_sub, bg=m_bg, fg=_COLORS["muted"], font=(_FONT_FAMILY, 8)).grid(
                 row=1, column=0, sticky="w"
             )
-            tk.Label(m_card, text=m_val, bg=m_bg, fg=m_fg, font=(_FONT_FAMILY, 16, "bold")).grid(
+            tk.Label(m_card, text=m_val, bg=m_bg, fg=m_fg, font=(_FONT_FAMILY, 23, "bold")).grid(
                 row=0, column=1, rowspan=2, sticky="e", padx=(8, 0)
             )
 
@@ -1308,12 +1343,6 @@ def create_analysis_tab(
                 ingredient_names,
                 matrix_model["unknown_pair_keys"],
             )
-            total_p_pages = max(1, (len(pair_cards) + _PAIR_PAGE_SIZE - 1) // _PAIR_PAGE_SIZE)
-            p_page = min(view_state["pair_page"], total_p_pages - 1)
-            view_state["pair_page"] = p_page
-            start = p_page * _PAIR_PAGE_SIZE
-            visible_cards = pair_cards[start : start + _PAIR_PAGE_SIZE]
-
             pair_section = tk.Frame(left_card, bg=_COLORS["surface"])
             pair_section.grid(row=2, column=0, sticky="nsew", pady=(2, 4))
             pair_section.columnconfigure(0, weight=1)
@@ -1329,12 +1358,11 @@ def create_analysis_tab(
                 font=(_FONT_FAMILY, 8, "bold"),
             ).pack(side="left")
 
-            p_grid = tk.Frame(pair_section, bg=_COLORS["surface"])
-            p_grid.grid(row=1, column=0, sticky="nsew")
-            p_grid.columnconfigure(0, weight=1, uniform="pcol")
-            p_grid.columnconfigure(1, weight=1, uniform="pcol")
+            viewport, p_grid = scrollable_list(pair_section, _COLORS["surface"])
+            viewport.grid(row=1, column=0, sticky="nsew")
+            p_grid.columnconfigure(0, weight=1)
 
-            for idx, card_info in enumerate(visible_cards):
+            for idx, card_info in enumerate(pair_cards):
                 card_box = tk.Frame(
                     p_grid,
                     bg=_COLORS["surface"],
@@ -1343,34 +1371,38 @@ def create_analysis_tab(
                     padx=8,
                     pady=6,
                 )
-                card_box.grid(row=0, column=idx, sticky="nsew", padx=(0 if idx == 0 else 4, 0 if idx == 1 else 4))
+                card_box.grid(row=idx, column=0, sticky="ew", pady=(0, 5))
                 top_line = tk.Frame(card_box, bg=_COLORS["surface"])
                 top_line.pack(fill="x")
-                tk.Label(
+                wrap_to_width(tk.Label(
                     top_line,
-                    text=_truncate_text(card_info["title"], 22),
+                    text=card_info["title"],
                     bg=_COLORS["surface"],
                     fg=_COLORS["primary"],
-                    font=(_FONT_FAMILY, 9, "bold"),
-                ).pack(side="left")
+                    font=(_FONT_FAMILY, 10, "bold"),
+                    anchor="w",
+                    justify="left",
+                )).pack(side="left", fill="x", expand=True)
                 _make_badge(top_line, card_info["badge_text"], card_info["badge_kind"]).pack(side="right")
 
-                tk.Label(
+                wrap_to_width(tk.Label(
                     card_box,
-                    text=_truncate_text(card_info["subtitle"], 34),
+                    text=card_info["subtitle"],
                     bg=_COLORS["surface"],
                     fg=_COLORS["muted"],
                     font=(_FONT_FAMILY, 8),
                     anchor="w",
-                ).pack(fill="x", pady=(2, 1))
-                tk.Label(
+                    justify="left",
+                )).pack(fill="x", pady=(2, 1))
+                wrap_to_width(tk.Label(
                     card_box,
-                    text=_truncate_text(card_info["solution"], 34),
+                    text=card_info["solution"],
                     bg=_COLORS["surface"],
                     fg=_COLORS["primary"],
                     font=(_FONT_FAMILY, 8),
                     anchor="w",
-                ).pack(fill="x")
+                    justify="left",
+                )).pack(fill="x")
                 tk.Button(
                     card_box,
                     text="자세히 보기",
@@ -1384,47 +1416,6 @@ def create_analysis_tab(
                     cursor="hand2",
                 ).pack(anchor="e", pady=(3, 0))
 
-            p_pager = tk.Frame(pair_section, bg=_COLORS["surface"])
-            p_pager.grid(row=2, column=0, sticky="ew", pady=(4, 0))
-
-            def _step_pairs(delta: int) -> None:
-                view_state["pair_page"] = max(0, min(total_p_pages - 1, view_state["pair_page"] + delta))
-                _render_summary()
-
-            tk.Button(
-                p_pager,
-                text="‹ 이전",
-                command=lambda: _step_pairs(-1),
-                state="normal" if p_page > 0 else "disabled",
-                bg=_COLORS["surface"],
-                fg=_COLORS["primary"],
-                relief="solid",
-                bd=1,
-                padx=8,
-                pady=1,
-                font=(_FONT_FAMILY, 8),
-            ).pack(side="left")
-            tk.Label(
-                p_pager,
-                text=f"{p_page + 1} / {total_p_pages} 페이지",
-                bg=_COLORS["surface"],
-                fg=_COLORS["muted"],
-                font=(_FONT_FAMILY, 8, "bold"),
-            ).pack(side="left", expand=True)
-            tk.Button(
-                p_pager,
-                text="다음 ›",
-                command=lambda: _step_pairs(1),
-                state="normal" if p_page < total_p_pages - 1 else "disabled",
-                bg=_COLORS["surface"],
-                fg=_COLORS["primary"],
-                relief="solid",
-                bd=1,
-                padx=8,
-                pady=1,
-                font=(_FONT_FAMILY, 8),
-            ).pack(side="right")
-
             tk.Label(
                 left_card,
                 text=f"{_NO_RULE_SAFETY_TEXT} · 미등록 조합은 전체 조합 상세 창에서 모두 확인할 수 있습니다.",
@@ -1435,8 +1426,8 @@ def create_analysis_tab(
             ).grid(row=3, column=0, sticky="ew", pady=(2, 0))
 
         # === Right Stack: Top = Skin Type Suitability + Individual Panel, Bottom = Routine ===
-        right_stack = tk.Frame(cols, bg=_COLORS["bg_ivory"])
-        right_stack.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
+        right_view, right_stack = scrollable_list(cols, _COLORS["bg_ivory"])
+        right_view.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
         right_stack.columnconfigure(0, weight=1)
         right_stack.rowconfigure(0, weight=3)
         right_stack.rowconfigure(1, weight=2)
@@ -1826,41 +1817,8 @@ def create_analysis_tab(
                 justify="left",
             ).pack(fill="x", pady=(2, 0))
         else:
-            am_text, pm_text = _format_routine_preview(routine, product_labels)
-            preview_grid = tk.Frame(routine_card, bg=_COLORS["surface"])
-            preview_grid.grid(row=1, column=0, sticky="ew", pady=(0, 6))
-            preview_grid.columnconfigure(0, weight=1, uniform="rcol")
-            preview_grid.columnconfigure(1, weight=1, uniform="rcol")
-
-            am_box = tk.Frame(preview_grid, bg=_COLORS["am_bg"], padx=10, pady=8)
-            am_box.grid(row=0, column=0, sticky="nsew", padx=(0, 4))
-            tk.Label(am_box, text="아침", bg=_COLORS["am_bg"], fg=_COLORS["primary"], font=(_FONT_FAMILY, 9, "bold")).pack(
-                anchor="w"
-            )
-            tk.Label(
-                am_box,
-                text=am_text,
-                bg=_COLORS["am_bg"],
-                fg=_COLORS["text"],
-                font=(_FONT_FAMILY, 8),
-                justify="left",
-                wraplength=210,
-            ).pack(anchor="w", pady=(2, 0))
-
-            pm_box = tk.Frame(preview_grid, bg=_COLORS["pm_bg"], padx=10, pady=8)
-            pm_box.grid(row=0, column=1, sticky="nsew", padx=(4, 0))
-            tk.Label(pm_box, text="저녁", bg=_COLORS["pm_bg"], fg=_COLORS["primary"], font=(_FONT_FAMILY, 9, "bold")).pack(
-                anchor="w"
-            )
-            tk.Label(
-                pm_box,
-                text=pm_text,
-                bg=_COLORS["pm_bg"],
-                fg=_COLORS["text"],
-                font=(_FONT_FAMILY, 8),
-                justify="left",
-                wraplength=210,
-            ).pack(anchor="w", pady=(2, 0))
+            preview_cards = _routine_cards(routine_card, routine, product_labels, limit=2)
+            preview_cards.grid(row=1, column=0, sticky="ew", pady=(0, 6))
 
             unplaced_ids = routine.get("unplaced_ids", [])
             notes = routine.get("notes", [])
@@ -1952,35 +1910,43 @@ def create_analysis_tab(
             cursor="hand2",
         ).pack(side="right")
 
-        tree_holder = tk.Frame(table_card, bg=_COLORS["surface"])
-        tree_holder.grid(row=1, column=0, sticky="nsew")
-        tree_holder.columnconfigure(0, weight=1)
-        tree_holder.rowconfigure(0, weight=1)
+        if routine.get("slots") and not any(slot["days"] for slot in routine["slots"]):
+            viewport, card_body = scrollable_list(table_card, _COLORS["surface"], height=180)
+            viewport.grid(row=1, column=0, sticky="nsew")
+            _routine_cards(card_body, routine, product_labels).pack(fill="x")
+            tk.Label(card_body, text="요일 구분 없음 · 사용 빈도는 제품 안내를 따르세요",
+                     bg=_COLORS["surface"], fg=_COLORS["muted"],
+                     font=(_FONT_FAMILY, 10), anchor="w").pack(fill="x", pady=(7, 0))
+        else:
+            tree_holder = tk.Frame(table_card, bg=_COLORS["surface"])
+            tree_holder.grid(row=1, column=0, sticky="nsew")
+            tree_holder.columnconfigure(0, weight=1)
+            tree_holder.rowconfigure(0, weight=1)
 
-        tree = ttk.Treeview(
-            tree_holder,
-            columns=("day", "am", "pm"),
-            show="headings",
-            style="Analysis.Treeview",
-            height=7,
-        )
-        tree.heading("day", text="요일")
-        tree.heading("am", text="아침 · 순서")
-        tree.heading("pm", text="저녁 · 순서")
-        tree.column("day", width=110, minwidth=90, stretch=False, anchor="center")
-        tree.column("am", width=560, minwidth=220, stretch=True, anchor="w")
-        tree.column("pm", width=560, minwidth=220, stretch=True, anchor="w")
+            tree = ttk.Treeview(
+                tree_holder,
+                columns=("day", "am", "pm"),
+                show="headings",
+                style="Analysis.Treeview",
+                height=7,
+            )
+            tree.heading("day", text="요일")
+            tree.heading("am", text="아침 · 순서")
+            tree.heading("pm", text="저녁 · 순서")
+            tree.column("day", width=110, minwidth=90, stretch=False, anchor="center")
+            tree.column("am", width=560, minwidth=220, stretch=True, anchor="w")
+            tree.column("pm", width=560, minwidth=220, stretch=True, anchor="w")
 
-        y_scroll = ttk.Scrollbar(tree_holder, orient="vertical", command=tree.yview)
-        x_scroll = ttk.Scrollbar(tree_holder, orient="horizontal", command=tree.xview)
-        tree.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
+            y_scroll = ttk.Scrollbar(tree_holder, orient="vertical", command=tree.yview)
+            x_scroll = ttk.Scrollbar(tree_holder, orient="horizontal", command=tree.xview)
+            tree.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
 
-        tree.grid(row=0, column=0, sticky="nsew")
-        y_scroll.grid(row=0, column=1, sticky="ns")
-        x_scroll.grid(row=1, column=0, sticky="ew")
+            tree.grid(row=0, column=0, sticky="nsew")
+            y_scroll.grid(row=0, column=1, sticky="ns")
+            x_scroll.grid(row=1, column=0, sticky="ew")
 
-        for day_label, am_text, pm_text in _format_routine_rows(routine, product_labels):
-            tree.insert("", "end", values=(day_label, am_text, pm_text))
+            for day_label, am_text, pm_text in _format_routine_rows(routine, product_labels):
+                tree.insert("", "end", values=(day_label, am_text, pm_text))
 
         # --- Card 2: Separate Unplaced Products & Routine Notes ---
         unplaced_card = tk.Frame(
@@ -2097,7 +2063,6 @@ def create_analysis_tab(
         view_state["invalidated"] = view_state["has_analyzed_once"]
         view_state["mode"] = "empty"
         view_state["matrix_page"] = 0
-        view_state["pair_page"] = 0
         view_state["fit_page"] = 0
         view_state["selected_fit_index"] = 0
         _render()
