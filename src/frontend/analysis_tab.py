@@ -293,18 +293,50 @@ def _format_routine_rows(
     return rows
 
 
+_DAY_INDEX = {key: idx for idx, (key, _) in enumerate(_DAY_ORDER)}
+
+
+def _format_day_ranges(days: list[Any]) -> str:
+    """Format day keys into Korean ranges only for genuinely consecutive runs."""
+    indices: set[int] = set()
+    extras: list[str] = []
+    for raw in days:
+        key = str(raw)
+        if key in _DAY_INDEX:
+            indices.add(_DAY_INDEX[key])
+        elif key and key not in extras:
+            extras.append(key)
+
+    ordered = sorted(indices)
+    parts: list[str] = []
+    idx = 0
+    while idx < len(ordered):
+        start = ordered[idx]
+        end = start
+        while idx + 1 < len(ordered) and ordered[idx + 1] == end + 1:
+            idx += 1
+            end = ordered[idx]
+        if end - start >= 2:
+            parts.append(f"{_DAY_ORDER[start][1]}~{_DAY_ORDER[end][1]}")
+        else:
+            for pos in range(start, end + 1):
+                parts.append(_DAY_ORDER[pos][1])
+        idx += 1
+
+    parts.extend(extras)
+    return ", ".join(parts)
+
+
 def _format_routine_preview(
     routine: dict[str, Any],
     product_labels: dict[str, str],
 ) -> tuple[str, str]:
     by_time: dict[str, list[str]] = {"am": [], "pm": []}
-    day_lookup = dict(_DAY_ORDER)
     for slot in routine.get("slots", []):
         time_key = str(slot.get("time", ""))
         if time_key not in by_time:
             continue
-        days = [day_lookup.get(str(d), str(d)) for d in slot.get("days", [])]
-        day_label = f"{days[0]}~{days[-1]}" if len(days) > 2 else ", ".join(days)
+        day_label = _format_day_ranges(slot.get("days", []))
         names = [product_labels.get(str(pid), str(pid)) for pid in slot.get("product_ids", [])]
         if names:
             steps = " → ".join(f"{idx}. {name}" for idx, name in enumerate(names, start=1))
@@ -365,6 +397,7 @@ def create_analysis_tab(
         "pair_page": 0,
         "fit_page": 0,
         "selected_fit_index": 0,
+        "open_dialogs": [],
     }
 
     # --- Header (shared look across UI-04 / UI-05 / UI-06) ---
@@ -459,6 +492,25 @@ def create_analysis_tab(
         for child in body_frame.winfo_children():
             child.destroy()
 
+    def _register_dialog(dialog: tk.Toplevel) -> None:
+        view_state["open_dialogs"].append(dialog)
+
+        def _on_destroy(event: tk.Event) -> None:
+            if event.widget is dialog and dialog in view_state["open_dialogs"]:
+                view_state["open_dialogs"].remove(dialog)
+
+        dialog.bind("<Destroy>", _on_destroy, add="+")
+
+    def _close_all_dialogs() -> None:
+        for dialog in list(view_state["open_dialogs"]):
+            if dialog in view_state["open_dialogs"]:
+                view_state["open_dialogs"].remove(dialog)
+            try:
+                if dialog.winfo_exists():
+                    dialog.destroy()
+            except tk.TclError:
+                pass
+
     def _set_banner(text: str, kind: str = "info") -> None:
         if kind == "error":
             bg, border, fg = _COLORS["bad_bg"], _COLORS["bad_fg"], _COLORS["bad_fg"]
@@ -499,6 +551,7 @@ def create_analysis_tab(
         _, ingredient_names = _build_ingredient_index(catalog)
 
         dialog = tk.Toplevel(root_frame)
+        _register_dialog(dialog)
         dialog.title("조합 분석 상세 내역")
         dialog.geometry("820x580")
         dialog.configure(bg=_COLORS["bg_ivory"])
@@ -573,7 +626,7 @@ def create_analysis_tab(
                 or (len(pair) == 2 and _pair_key(str(pair[0]), str(pair[1])) == active_key)
             ]
 
-            text_widget.insert("end", f"1. 일치 규칙 (matches: {len(matches)}건)\n", "h1")
+            text_widget.insert("end", f"1. 일치 규칙 ( {len(matches)}건 )\n", "h1")
             if not matches:
                 text_widget.insert("end", "  - 일치한 규칙이 없습니다.\n\n", "muted")
             else:
@@ -599,7 +652,7 @@ def create_analysis_tab(
                     text_widget.insert("end", f"     해결 방법: {rule.get('fix', '')}\n")
                     text_widget.insert("end", f"     출처: {rule.get('source', '')}\n\n", "muted")
 
-            text_widget.insert("end", f"2. 규칙 없는 제품쌍 (unruled_pairs: {len(unruled)}건)\n", "h1")
+            text_widget.insert("end", f"2. 규칙 없는 제품쌍 ( {len(unruled)}건 )\n", "h1")
             if not unruled:
                 text_widget.insert("end", "  - 해당 제품쌍이 없습니다.\n\n", "muted")
             else:
@@ -678,6 +731,7 @@ def create_analysis_tab(
         ingredient_by_id, ingredient_names = _build_ingredient_index(catalog)
 
         dialog = tk.Toplevel(root_frame)
+        _register_dialog(dialog)
         dialog.title(f"피부 타입({skin_label}) 적합성 및 권장 성분 상세")
         dialog.geometry("760x540")
         dialog.configure(bg=_COLORS["bg_ivory"])
@@ -754,6 +808,8 @@ def create_analysis_tab(
         ).pack(anchor="e", padx=14, pady=(0, 10))
 
     def _run_analysis() -> None:
+        # Close any stale detail dialogs from previous snapshots before re-running.
+        _close_all_dialogs()
         # Read state ONCE per button click and keep the single snapshot.
         snapshot_state = get_state()
         view_state["has_analyzed_once"] = True
@@ -765,20 +821,20 @@ def create_analysis_tab(
 
         try:
             analysis = actions["analyze_products"](snapshot_state, catalog)
-        except ValueError as error:
+        except ValueError:
             view_state["snapshot"] = None
             view_state["error_message"] = (
                 "error",
-                f"입력 또는 데이터 형식 오류(ValueError)로 분석하지 못했습니다: {error}",
+                "분석에 필요한 입력을 확인하지 못했습니다. 내 화장대의 제품과 성분을 확인한 뒤 다시 분석해 주세요.",
             )
             view_state["mode"] = "empty"
             _render()
             return
-        except OSError as error:
+        except OSError:
             view_state["snapshot"] = None
             view_state["error_message"] = (
                 "error",
-                f"데이터 파일을 읽는 중 오류(OSError)가 발생해 분석하지 못했습니다: {error}",
+                "데이터를 읽지 못해 분석하지 못했습니다. 프로그램을 다시 실행한 뒤 시도해 주세요.",
             )
             view_state["mode"] = "empty"
             _render()
@@ -789,10 +845,10 @@ def create_analysis_tab(
         if snapshot_state.get("skin_type") is not None:
             try:
                 routine = actions["build_routine"](snapshot_state["products"], analysis, catalog)
-            except ValueError as error:
-                routine_error = f"루틴 입력·규칙 오류(ValueError): {error}"
-            except OSError as error:
-                routine_error = f"루틴 파일 읽기 오류(OSError): {error}"
+            except (ValueError, OSError):
+                routine_error = (
+                    "루틴을 만들지 못했습니다. 궁합·피부 결과는 유효합니다. 잠시 후 다시 분석해 주세요."
+                )
 
         view_state["snapshot"] = {
             "state": snapshot_state,
@@ -957,14 +1013,14 @@ def create_analysis_tab(
             (
                 "확인된 주의 규칙",
                 f"{caution_count}건",
-                f"규칙 없음 {unruled_count}쌍 포함 주의",
+                f"규칙 없음 {unruled_count}쌍 별도 확인",
                 _COLORS["metric_caution_bg"],
                 _COLORS["metric_caution_fg"],
             ),
             (
                 "분석 대상 제품",
                 f"{len(products)}개",
-                f"피부 타입: {skin_text} (안전 판정 아님)",
+                f"피부 타입: {skin_text}",
                 _COLORS["metric_product_bg"],
                 _COLORS["metric_product_fg"],
             ),
@@ -1120,7 +1176,7 @@ def create_analysis_tab(
             m_bar.grid(row=0, column=0, sticky="ew", pady=(0, 4))
             tk.Label(
                 m_bar,
-                text="제품별 궁합 매트릭스 (제품 ID 순 대칭 · 셀 클릭 시 상세)",
+                text="제품별 궁합 매트릭스",
                 bg=_COLORS["surface"],
                 fg=_COLORS["text_sub"],
                 font=(_FONT_FAMILY, 9, "bold"),
@@ -1938,7 +1994,7 @@ def create_analysis_tab(
 
         tk.Label(
             unplaced_card,
-            text="미배치 제품 및 배치 안내 (표와 분리 표시)",
+            text="미배치 제품 및 배치 안내",
             bg=_COLORS["surface"],
             fg=_COLORS["primary"],
             font=(_FONT_FAMILY, 11, "bold"),
@@ -1950,7 +2006,7 @@ def create_analysis_tab(
         unplaced_box.rowconfigure(1, weight=1)
         tk.Label(
             unplaced_box,
-            text="미배치 제품 (unplaced_ids)",
+            text="미배치 제품",
             bg=_COLORS["mini_bg"],
             fg=_COLORS["primary"],
             font=(_FONT_FAMILY, 9, "bold"),
@@ -1986,7 +2042,7 @@ def create_analysis_tab(
         notes_box.rowconfigure(1, weight=1)
         tk.Label(
             notes_box,
-            text="배치 불가·근거 부족 안내 (notes)",
+            text="배치 불가·근거 부족 안내",
             bg=_COLORS["mini_bg"],
             fg=_COLORS["primary"],
             font=(_FONT_FAMILY, 9, "bold"),
@@ -2031,6 +2087,7 @@ def create_analysis_tab(
 
     def refresh() -> None:
         """Invalidate previous analysis results and reflect current state without running analysis."""
+        _close_all_dialogs()
         view_state["snapshot"] = None
         view_state["error_message"] = None
         view_state["invalidated"] = view_state["has_analyzed_once"]
