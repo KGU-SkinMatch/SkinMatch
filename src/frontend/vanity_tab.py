@@ -1072,9 +1072,8 @@ def create_vanity_tab(
             return None
         try:
             return action(*args)
-        except ValueError as error:
-            detail = str(error).strip()
-            _set_banner(f"{_MSG_INPUT_INVALID} ({detail})" if detail else _MSG_INPUT_INVALID, "error")
+        except ValueError:
+            _set_banner(_MSG_INPUT_INVALID, "error")
         except OSError:
             _set_banner(_MSG_SAVE_FAILED, "error")
         return None

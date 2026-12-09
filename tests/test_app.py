@@ -2,6 +2,7 @@ import tempfile
 import tkinter as tk
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from src.backend import storage
 from src.backend.catalog import load_catalog
@@ -171,6 +172,27 @@ class AppWindowTest(unittest.TestCase):
         self.path.unlink()
         window.start()
         self.assertIsNotNone(window.notebook)
+
+    def test_startup_and_refresh_messages_omit_internal_exception_details(self):
+        marker = "internal-test-detail"
+
+        def failing_catalog():
+            raise OSError(marker)
+
+        window = app.SkinMatchApp(self.root, save_path=self.path, catalog_loader=failing_catalog)
+
+        def labels(widget):
+            for child in widget.winfo_children():
+                if isinstance(child, tk.Label):
+                    yield child.cget("text")
+                yield from labels(child)
+
+        self.assertEqual(window.startup.detail, marker)
+        self.assertNotIn(marker, " ".join(labels(self.root)))
+        with patch.object(app.messagebox, "showwarning") as warning:
+            window._show_refresh_error([RuntimeError(marker)])
+        warning.assert_called_once()
+        self.assertNotIn(marker, warning.call_args.args[1])
 
 
 if __name__ == "__main__":

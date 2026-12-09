@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import copy
 import functools
-import sys
 import tkinter as tk
 from dataclasses import dataclass
 from pathlib import Path
@@ -244,11 +243,6 @@ class SkinMatchApp:
             box, text=result.message, bg=_COLORS["surface"], fg=_COLORS["text"], font=(_FONT_FAMILY, 10),
             justify="left", wraplength=560,
         ).pack(anchor="w", pady=(10, 4))
-        if result.detail:
-            tk.Label(
-                box, text=f"상세: {result.detail}", bg=_COLORS["surface"], fg=_COLORS["muted"],
-                font=(_FONT_FAMILY, 9), justify="left", wraplength=560,
-            ).pack(anchor="w")
         tk.Label(
             box, text="오류가 해결될 때까지 저장·분석·구매 기능은 사용할 수 없습니다.",
             bg=_COLORS["surface"], fg=_COLORS["muted"], font=(_FONT_FAMILY, 9),
@@ -259,13 +253,10 @@ class SkinMatchApp:
             activebackground=_COLORS["primary_hover"], activeforeground=_COLORS["surface"],
         ).pack(anchor="e")
 
-    def _show_refresh_error(self, errors: list[BaseException]) -> None:
-        details = "\n".join(f"- {type(error).__name__}: {error}" for error in errors)
-        print(f"[SkinMatch] 화면 갱신 오류\n{details}", file=sys.stderr)
+    def _show_refresh_error(self, _errors: list[BaseException]) -> None:
         messagebox.showwarning(
             "화면 갱신 오류",
-            "저장은 완료됐지만 일부 화면을 갱신하지 못했습니다. 탭을 다시 열거나 앱을 재실행해 주세요.\n\n"
-            + details,
+            "저장은 완료됐지만 일부 화면을 갱신하지 못했습니다. 앱을 재실행해 주세요.",
             parent=self.root,
         )
 
