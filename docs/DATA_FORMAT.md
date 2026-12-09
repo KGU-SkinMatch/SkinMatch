@@ -17,7 +17,7 @@
 | `Ingredient` | `id: str`, `name: str`, `category: str`, `preferred_times: list[TimeNote]`, `skin_fit: dict[str, FitNote]` (피부 타입 값이 키) | `aliases: list[str]` |
 | `TimeNote` | `time: str` (`am` 또는 `pm`), `source: str` | `conditions: str` |
 | `FitNote` | `status: str` (`recommended`, `unsuitable`, `neutral`), `reason: str`, `source: str` | — |
-| `Rule` | `pair: list[str]` (성분 ID 두 개), `level: str` (`conflict` 또는 `caution`), `reason: str`, `fix: str`, `source: str` | — |
+| `Rule` | `pair: list[str]` (성분 ID 두 개), `level: str` (`conflict` 또는 `caution`), `reason: str`, `fix: str`, `source: str` | `conditions: str` (`caution` 전용, 공백 제거 후 비어 있으면 오류) |
 | `ProductInput` | `name: str`, `category: str` (아래 공통 제품 종류 값), `ingredient_ids: list[str]` | — |
 | `Product` | `ProductInput`의 키와 `id: str` | — |
 | `UserState` | `skin_type: str 또는 None`, `products: list[Product]` | — |
@@ -66,6 +66,8 @@
 
 ## 루틴 처리 기준 · DEC-004
 
+- `conditions`가 있는 `caution`은 제품쌍 매트릭스와 상세 결과에 조건 확인형 주의로 표시합니다. `Match.rule`은 해당 필드를 보존합니다. 현재 입력은 농도, 제형, 사용 시작 시점, 피부 상태를 확인할 수 없으므로 이 항목은 시간대 분리, 미배치, 요일 지정에 적용하지 않습니다.
+
 | 항목 | 합의한 동작 |
 | --- | --- |
 | 제품 종류와 표시 순서 | 두 입력 탭은 `toner`(토너), `serum`(세럼), `cream`(크림), `mask`(마스크), `other`(기타)를 공통 읽기 전용 목록으로 사용합니다. 이 순서를 기본 표시 순서로 적용하고, 같은 종류는 기존 제품 ID 순으로 표시합니다. 종류 순서 자체에는 사용 순서를 뒷받침하는 근거가 없습니다. |
@@ -77,10 +79,19 @@
 
 ## 구매 시뮬레이션 기준 · DEC-005
 
+- 종합 판정에서 주의로 집계하는 것은 `conditions`가 없는 기존 `caution`입니다. 조건 확인형 규칙도 후보의 `pairs.matches`에 남고, 화면에서 개수와 조건을 별도로 표시합니다. 이 규칙만 있는 경우 종합 판정은 `insufficient_data`이며 확인창 및 구매 확정 계약은 유지됩니다.
+
 - 후보 관련 `pairs.matches`에 `conflict`가 있거나 후보의 `skin_fit.status`가 `unsuitable`이면 `review_required`입니다. 그 외에 후보 관련 `caution`이 있으면 `conditional`, 나머지는 `insufficient_data`입니다. 안전이나 구매 가능을 뜻하는 판정값은 두지 않습니다.
 - 확인된 판정을 우선하되, 미등록 조합·피부 적합성 정보 부족·루틴 위치 미확인 등은 종합 판정과 별도로 표시합니다. 기존 보유 제품끼리의 판정은 분석 결과와 구분해 안내하며 후보의 종합 판정이나 `SimulationResult.pairs`에 포함하지 않습니다.
 - 피부 타입 미선택 시 FE2는 내 화장대의 피부 타입 선택을 안내하며 시뮬레이션을 호출하지 않습니다. 직접 호출 시 `ValueError`입니다.
 - 현재 입력과 사용자 상태에 유효한 미리보기라면 세 판정 모두 구매 확정을 허용합니다. `review_required`에서만 추가 확인창을 열고, 취소하면 저장을 호출하지 않습니다.
+
+## 참고 안내
+
+- `data/content/guidance.json`은 `ingredients.json`, `rules.json`과 별도로 검증합니다. `load_guidance(catalog, content_dir=None)`은 안내 배열을 읽고, `find_guidance(state, guidance, *, candidate=None)`는 `{entry, product_ids}` 목록을 반환합니다. 기존 공개 함수의 반환 키와 저장 형식은 유지됩니다.
+- 안내는 고유 `id`, `kind` (`conditional_caution`, `complement`, `skin_care`, `usage`), `scope`, `ingredient_ids`, `title`, `condition`, `message`, `evidence_type` (`professional_guidance`, `expert_consensus`, `formulation_trial`, `review`), `sources` (제목과 HTTPS URL을 가진 객체 목록)를 가집니다.
+- 대상은 `between_products` (서로 다른 제품의 성분쌍), `within_product` (같은 제품의 성분쌍), `ingredient` (하나 이상 일치), `skin_type` (성분 ID 없이 선택 타입만 적용)입니다. 선택 필드 `skin_type`은 지정된 타입에만 노출합니다. 후보 조회는 후보 자체와 후보–보유 관계만 계산하며, 타입 전용 안내는 별도 맥락으로 포함합니다.
+- `covered_by_rule: true`는 동일 성분쌍의 조건 확인형 규칙과 내용이 겹치는 안내를 기록용으로 보존합니다. 조회에서 생략해 한 번만 표시합니다. 나머지 동일 메시지는 화면에 한 건으로 묶고 관련 제품을 합칩니다. 안내 파일 오류 시 앱은 참고 안내 오류를 표시하고 기존 기능을 계속 제공합니다.
 
 ## 함수 호출 계약
 

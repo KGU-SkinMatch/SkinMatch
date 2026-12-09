@@ -251,7 +251,7 @@ class AnalysisTests(unittest.TestCase):
 
     def test_real_catalog_rule_pairs_and_metadata(self):
         catalog = load_catalog()
-        self.assertEqual((len(catalog["ingredients"]), len(catalog["rules"])), (28, 3))
+        self.assertEqual((len(catalog["ingredients"]), len(catalog["rules"])), (33, 11))
         indexed_rules = {frozenset(r["pair"]): r for r in catalog["rules"]}
         for first, second in (
             ("retinol", "salicylic-acid"),
@@ -262,6 +262,7 @@ class AnalysisTests(unittest.TestCase):
                 state = user_state(("p1", [first]), ("p2", [second]))
                 rule_data = indexed_rules[frozenset((first, second))]
                 self.assertEqual(rule_data["level"], "caution")
+                self.assertNotIn("conditions", rule_data)
                 self.assertEqual(analyze_products(state, catalog)["pairs"], {
                     "matches": [{"product_ids": ["p1", "p2"], "rule": rule_data}],
                     "unruled_pairs": [], "unknown_combinations": [],
@@ -278,7 +279,10 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(len(result["pairs"]["matches"]), 1)
         self.assertEqual(result["pairs"]["unruled_pairs"], [])
         self.assertEqual([fit["status"] for fit in result["skin"]["product_fits"]], ["unknown", "unknown"])
-        self.assertEqual(result["skin"]["recommended_ids"], ["hyaluronic-acid", "colloidal-oatmeal"])
+        self.assertEqual(result["skin"]["recommended_ids"], [
+            "hyaluronic-acid", "dimethicone", "colloidal-oatmeal",
+            "petrolatum", "mineral-oil", "shea-butter",
+        ])
         glycerin = user_state(("p1", ["glycerin"]))
         self.assertEqual(analyze_products(glycerin, catalog)["skin"]["product_fits"], [
             {"product_id": "p1", "status": "no_flag", "reasons": []}

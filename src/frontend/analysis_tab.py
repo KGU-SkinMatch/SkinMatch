@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import tkinter as tk
+
+from src.frontend.guidance_view import insert_guidance_details, show_guidance_summary
 from tkinter import ttk
 from typing import Any, Callable
 
@@ -140,7 +142,8 @@ def _build_matrix_model(
         if len(pids) != 2:
             continue
         key = _pair_key(str(pids[0]), str(pids[1]))
-        level = str(match.get("rule", {}).get("level", ""))
+        rule = match.get("rule", {})
+        level = "conditional_caution" if "conditions" in rule else rule.get("level", "")
         level_by_pair.setdefault(key, set()).add(level)
 
     cells: dict[tuple[str, str], tuple[str, str]] = {}
@@ -160,8 +163,13 @@ def _build_matrix_model(
             elif "caution" in levels:
                 text = "주의\n(일부 미확인)" if has_unknown else "주의"
                 cells[(row_id, col_id)] = (text, "warn")
+            elif "conditional_caution" in levels:
+                text = "주의 · 조건 확인"
+                if has_unknown:
+                    text += "\n(일부 미확인)"
+                cells[(row_id, col_id)] = (text, "warn")
             else:
-                cells[(row_id, col_id)] = ("규칙 없음\n(정보 부족)", "unknown")
+                cells[(row_id, col_id)] = ("—", "unknown")
 
     return {
         "products": ordered_products,
@@ -189,6 +197,8 @@ def _build_pair_cards(
         ing_right = ingredient_names.get(str(rule_pair[1]), str(rule_pair[1])) if len(rule_pair) >= 2 else ""
         level = str(rule.get("level", ""))
         badge_text, badge_kind = _RULE_LEVEL_INFO.get(level, (level, "unknown"))
+        if "conditions" in rule:
+            badge_text, badge_kind = "주의 · 조건 확인", "warn"
         has_partial = _pair_key(left_id, right_id) in unknown_pair_keys
         cards.append(
             {
@@ -641,6 +651,8 @@ def create_analysis_tab(
                     rule = match.get("rule", {})
                     level = str(rule.get("level", ""))
                     level_text, level_tag = _RULE_LEVEL_INFO.get(level, (level, "muted"))
+                    if "conditions" in rule:
+                        level_text, level_tag = "주의 · 조건 확인", "warn"
                     r_pair = rule.get("pair", [])
                     i1 = ingredient_names.get(str(r_pair[0]), str(r_pair[0])) if len(r_pair) >= 1 else ""
                     i2 = ingredient_names.get(str(r_pair[1]), str(r_pair[1])) if len(r_pair) >= 2 else ""
@@ -652,9 +664,14 @@ def create_analysis_tab(
                     text_widget.insert("end", f"  {idx}) {p1} × {p2} — ")
                     text_widget.insert("end", f"[{level_text}]{partial_note}\n", level_tag if level_tag in ("bad", "warn") else "muted")
                     text_widget.insert("end", f"     성분 조합: {i1} × {i2}\n")
+                    if "conditions" in rule:
+                        text_widget.insert("end", f"     적용 조건: {rule['conditions']}\n")
                     text_widget.insert("end", f"     이유: {rule.get('reason', '')}\n")
                     text_widget.insert("end", f"     해결 방법: {rule.get('fix', '')}\n")
                     text_widget.insert("end", f"     출처: {rule.get('source', '')}\n\n", "muted")
+
+            if active_key is None:
+                insert_guidance_details(text_widget, snapshot.get("guidance", []), product_labels)
 
             text_widget.insert("end", f"2. 규칙 없는 제품쌍 ( {len(unruled)}건 )\n", "h1")
             if not unruled:
@@ -854,8 +871,10 @@ def create_analysis_tab(
                     "루틴을 만들지 못했습니다. 궁합·피부 결과는 유효합니다. 잠시 후 다시 분석해 주세요."
                 )
 
+        lookup = actions.get("find_guidance")
         view_state["snapshot"] = {
             "state": snapshot_state,
+            "guidance": lookup(snapshot_state) if lookup else [],
             "analysis": analysis,
             "routine": routine,
             "routine_error": routine_error,
@@ -992,12 +1011,16 @@ def create_analysis_tab(
         summary_root.grid(row=0, column=0, sticky="nsew")
         summary_root.columnconfigure(0, weight=1)
         summary_root.rowconfigure(0, weight=0)  # metrics
-        summary_root.rowconfigure(1, weight=1)  # 2 columns
+        summary_root.rowconfigure(2, weight=1)  # 2 columns
 
         # --- Top Metrics (never framed as safety verdict) ---
         matches = pairs.get("matches", [])
         conflict_count = sum(1 for m in matches if m.get("rule", {}).get("level") == "conflict")
-        caution_count = sum(1 for m in matches if m.get("rule", {}).get("level") == "caution")
+        conditional_count = sum("conditions" in match["rule"] for match in matches)
+        caution_count = sum(
+            match["rule"]["level"] == "caution" and "conditions" not in match["rule"]
+            for match in matches
+        )
         unknown_count = len(pairs.get("unknown_combinations", []))
         unruled_count = len(pairs.get("unruled_pairs", []))
 
@@ -1017,7 +1040,7 @@ def create_analysis_tab(
             (
                 "확인된 주의 규칙",
                 f"{caution_count}건",
-                f"규칙 없음 {unruled_count}쌍 별도 확인",
+                f"조건 확인 {conditional_count}건 · 규칙 없음 {unruled_count}쌍",
                 _COLORS["metric_caution_bg"],
                 _COLORS["metric_caution_fg"],
             ),
@@ -1053,7 +1076,10 @@ def create_analysis_tab(
 
         # --- Two main columns (1.12fr : 1fr) ---
         cols = tk.Frame(summary_root, bg=_COLORS["bg_ivory"])
-        cols.grid(row=1, column=0, sticky="nsew")
+        panel = show_guidance_summary(summary_root, snapshot.get("guidance", []), _open_pair_detail_dialog)
+        if panel is not None:
+            panel.grid(row=1, column=0, sticky="ew", pady=(0, 5))
+        cols.grid(row=2, column=0, sticky="nsew")
         cols.columnconfigure(0, weight=11, uniform="col")
         cols.columnconfigure(1, weight=10, uniform="col")
         cols.rowconfigure(0, weight=1)
@@ -1303,7 +1329,7 @@ def create_analysis_tab(
 
             # --- Pair Cards (matches in BE order + unruled_pairs in BE order) ---
             pair_cards = _build_pair_cards(
-                pairs,
+                {"matches": matches},
                 product_labels,
                 ingredient_names,
                 matrix_model["unknown_pair_keys"],
@@ -1559,6 +1585,8 @@ def create_analysis_tab(
                         if reasons
                         else "확인된 부적합·정보 부족 없음"
                     )
+                    if status == "unknown":
+                        reason_summary = f"미확인 성분 {len(reasons)}건 · 상세 보기"
                     is_selected = global_idx == view_state["selected_fit_index"]
                     row_bg = _COLORS["table_head_bg"] if is_selected else _COLORS["surface"]
 
@@ -1690,6 +1718,8 @@ def create_analysis_tab(
                     if sel_reasons
                     else "표시된 사유 없음 (확인된 부적합 없음은 안전 보장이 아닙니다)"
                 )
+                if selected_fit.get("status") == "unknown":
+                    reason_line = f"미확인 성분 {len(sel_reasons)}건 · 상세 보기"
                 tk.Label(
                     detail_panel,
                     text=_truncate_text(reason_line, 82),

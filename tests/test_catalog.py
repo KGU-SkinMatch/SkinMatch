@@ -176,7 +176,10 @@ class CatalogTests(unittest.TestCase):
             ([dict(valid, level="unknown")], "level: expected one of"),
             ([dict(valid, fix=" ")], "fix: expected a nonempty string"),
             ([{k: v for k, v in valid.items() if k != "source"}], "missing field 'source'"),
-            ([dict(valid, conditions=SOURCE)], "unexpected field 'conditions'"),
+            ([dict(valid, conditions=" ")], "conditions: expected a nonempty string"),
+            ([dict(valid, conditions=None)], "conditions: expected a nonempty string"),
+            ([dict(valid, level="conflict", conditions=SOURCE)], "allowed only for caution"),
+            ([dict(valid, extra=SOURCE)], "unexpected field 'extra'"),
         ):
             with self.subTest(message=message, records=records):
                 self.write(self.rules, records)
