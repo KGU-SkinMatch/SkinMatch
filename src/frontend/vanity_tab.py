@@ -110,6 +110,31 @@ def _truncate_text(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: max(limit - 1, 1)] + "…"
 
 
+def _duplicate_name_ids(products: list[dict[str, Any]]) -> set[str]:
+    """Return the IDs of products whose name is shared with another product."""
+    counts: dict[str, int] = {}
+    for product in products:
+        name = str(product.get("name", ""))
+        counts[name] = counts.get(name, 0) + 1
+    return {str(product.get("id", "")) for product in products if counts[str(product.get("name", ""))] > 1}
+
+
+def _product_labels(products: list[dict[str, Any]], name_limit: int | None = None) -> dict[str, str]:
+    """Map product ID to its display name: ``이름 (ID)`` only when the name is duplicated (DEC-006).
+
+    Only the name part is shortened to ``name_limit``; the ID is always shown whole
+    so products with the same name stay distinguishable.
+    """
+    duplicated = _duplicate_name_ids(products)
+    labels: dict[str, str] = {}
+    for product in products:
+        product_id = str(product.get("id", ""))
+        name = str(product.get("name", ""))
+        shown = name if name_limit is None else _truncate_text(name, name_limit)
+        labels[product_id] = f"{shown} ({product_id})" if product_id in duplicated else shown
+    return labels
+
+
 def _page_slice(items: list, page: int, size: int) -> tuple[list, int, int]:
     """Return ``(items on page, clamped page, total pages)``. Pages start at 0."""
     total_pages = max(1, (len(items) + size - 1) // size)
@@ -1133,6 +1158,7 @@ def create_vanity_tab(
 
         # Drop a selection that no longer exists (deleted elsewhere or after refresh).
         product_ids = {product["id"] for product in products}
+        view["duplicate_ids"] = _duplicate_name_ids(products)
         if view["selected_product_id"] not in product_ids:
             view["selected_product_id"] = None
 
@@ -1165,7 +1191,7 @@ def create_vanity_tab(
             selection_label.configure(text="삭제할 제품을 선택하세요.", fg=_COLORS["muted"])
         else:
             selection_label.configure(
-                text=f"선택: {_truncate_text(selected_product['name'], 24)}", fg=_COLORS["primary"],
+                text=f"선택: {_product_labels(products, 24)[selected_product['id']]}", fg=_COLORS["primary"],
             )
         delete_button.set_enabled(selected_product is not None)
 
@@ -1221,6 +1247,14 @@ def create_vanity_tab(
             font=(_FONT_FAMILY, 10, "bold"), anchor="w", justify="left",
         )
         name_label.pack(fill="x")
+        id_label = None
+        if product["id"] in view.get("duplicate_ids", set()):
+            # Same name as another product: show the ID so the two cards differ (DEC-006).
+            id_label = tk.Label(
+                info, text=f"ID: {product['id']}", bg=bg, fg=_COLORS["muted"], font=(_FONT_FAMILY, 8),
+                anchor="w", justify="left",
+            )
+            id_label.pack(fill="x")
         ingredient_label = tk.Label(
             info, text=_truncate_text(_ingredient_names(product.get("ingredient_ids", []), name_by_id), 48),
             bg=bg, fg=_COLORS["muted"], font=(_FONT_FAMILY, 9), anchor="w", justify="left",
@@ -1232,6 +1266,8 @@ def create_vanity_tab(
             limit = max(event.width - 2 * info_pad - px(2), 60)
             name_label.configure(wraplength=limit)
             ingredient_label.configure(wraplength=limit)
+            if id_label is not None:
+                id_label.configure(wraplength=limit)
 
         info.bind("<Configure>", _wrap)
         _bind_click(card, lambda p=product["id"]: _on_select_product(p), skip=detail_label)
@@ -1303,8 +1339,11 @@ def create_vanity_tab(
         view["ingredient_page"] = 0
         view["category_filter"] = _ALL_CATEGORIES
         view["product_page"] = (len(new_state.get("products", [])) - 1) // _PRODUCT_PAGE_SIZE
+        new_products = new_state.get("products", [])
+        added = new_products[-1] if new_products else {"id": "", "name": name}
+        added_label = _product_labels(new_products, 24).get(added["id"], _truncate_text(name, 24))
         on_state_saved(new_state)
-        _set_banner(f"'{_truncate_text(name, 24)}'을(를) 등록했습니다.", "success")
+        _set_banner(f"'{added_label}'을(를) 등록했습니다.", "success")
 
     def _on_filter(value: str) -> None:
         view["category_filter"] = value
@@ -1329,9 +1368,12 @@ def create_vanity_tab(
         )
         if product is None:
             return
+        products = state.get("products", [])
+        confirm_label = _product_labels(products, 30)[product["id"]]
+        banner_label = _product_labels(products, 24)[product["id"]]
         confirmed = messagebox.askyesno(
             "제품 삭제",
-            f"'{_truncate_text(product['name'], 30)}'을(를) 내 화장대에서 삭제할까요?\n"
+            f"'{confirm_label}'을(를) 내 화장대에서 삭제할까요?\n"
             "기존 분석 결과는 다시 계산해야 합니다.",
             parent=root_frame,
         )
@@ -1342,7 +1384,7 @@ def create_vanity_tab(
             return
         view["selected_product_id"] = None
         on_state_saved(new_state)
-        _set_banner(f"'{_truncate_text(product['name'], 24)}'을(를) 삭제했습니다.", "success")
+        _set_banner(f"'{banner_label}'을(를) 삭제했습니다.", "success")
 
     def _open_detail(product: dict[str, Any]) -> None:
         dialog = tk.Toplevel(root_frame)
@@ -1352,6 +1394,7 @@ def create_vanity_tab(
         dialog.resizable(False, False)
         rows = [
             ("제품명", product.get("name", "")),
+            ("제품 ID", product.get("id", "")),
             ("제품 종류", _CATEGORY_LABELS.get(product.get("category"), product.get("category", ""))),
             ("주요 성분", _ingredient_names(product.get("ingredient_ids", []), name_by_id)),
         ]
