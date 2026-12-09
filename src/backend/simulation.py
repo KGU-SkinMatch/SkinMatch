@@ -3,7 +3,7 @@
 import uuid
 
 from . import storage
-from .routine import build_routine
+from .routine import _build_routine
 
 
 def _load_analyzer():
@@ -52,7 +52,9 @@ def simulate_purchase(state, candidate, catalog):
         (item for item in analysis["skin"]["product_fits"] if item["product_id"] == candidate_id),
         {"product_id": candidate_id, "status": "unknown", "reasons": ["피부 적합성 결과가 없습니다."]},
     )
-    routine = build_routine(temporary_state["products"], analysis, catalog)
+    routine = _build_routine(
+        temporary_state["products"], analysis, catalog, note_product_id=candidate_id,
+    )
     placements = []
     for slot in routine["slots"]:
         if candidate_id in slot["product_ids"]:
@@ -69,9 +71,7 @@ def simulate_purchase(state, candidate, catalog):
         notes.append("후보 제품과 보유 제품 사이에 등록된 조합 규칙이 없는 제품쌍이 있습니다.")
     if not placements:
         notes.append("후보 제품의 루틴 위치를 확인할 수 없습니다. 시간대 근거 또는 충돌 조건을 확인하세요.")
-    for note in routine["notes"]:
-        if candidate_product["name"] in note:
-            notes.append(note)
+    notes.extend(routine["notes"])
     for product_ids, rule in (
         (match["product_ids"], match["rule"])
         for match in candidate_pairs["matches"]

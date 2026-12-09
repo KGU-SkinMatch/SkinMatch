@@ -93,6 +93,27 @@ class SimulationTest(unittest.TestCase):
         self.assertEqual(result["pairs"]["matches"], [])
         self.assertTrue(any("기존 보유 제품 간 결과" in note for note in result["notes"]))
 
+    def test_routine_notes_do_not_match_other_products_by_name(self):
+        catalog = {
+            "ingredients": CATALOG["ingredients"] + [
+                {"id": "b", "name": "B", "category": "test",
+                 "preferred_times": [], "skin_fit": {}},
+            ],
+            "rules": [],
+        }
+        for name in (CANDIDATE["name"], CANDIDATE["name"] + " 더블"):
+            with self.subTest(existing_name=name):
+                state = {"skin_type": "dry", "products": [
+                    {"id": "old", "name": name, "category": "serum",
+                     "ingredient_ids": ["b"]},
+                ]}
+                result = simulate_purchase(state, CANDIDATE, catalog)
+                self.assertFalse(any("기본 배치" in note for note in result["notes"]))
+                result = simulate_purchase(
+                    state, dict(CANDIDATE, ingredient_ids=["b"]), catalog,
+                )
+                self.assertEqual(sum("기본 배치" in note for note in result["notes"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
