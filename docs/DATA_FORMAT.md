@@ -17,11 +17,11 @@
 | `Ingredient` | `id: str`, `name: str`, `category: str`, `preferred_times: list[TimeNote]`, `skin_fit: dict[str, FitNote]` (피부 타입 값이 키) | `aliases: list[str]` |
 | `TimeNote` | `time: str` (`am` 또는 `pm`), `source: str` | `conditions: str` |
 | `FitNote` | `status: str` (`recommended`, `unsuitable`, `neutral`), `reason: str`, `source: str` | — |
-| `Rule` | `pair: list[str]` (성분 ID 두 개), `level: str` (`conflict` 또는 `caution`), `reason: str`, `fix: str`, `source: str` | — |
+| `Rule` | `pair: list[str]` (성분 ID 두 개), `level: str` (`conflict` 또는 `caution`), `reason: str`, `fix: str`, `source: str` | `placement: RulePlacement` |
 | `ProductInput` | `name: str`, `category: str` (아래 공통 제품 종류 값), `ingredient_ids: list[str]` | — |
 | `Product` | `ProductInput`의 키와 `id: str` | — |
 | `UserState` | `skin_type: str 또는 None`, `products: list[Product]` | — |
-| `Catalog` | `ingredients: list[Ingredient]`, `rules: list[Rule]` | — |
+| `RulePlacement` | `separate_times: bool` (해당 규칙의 근거가 AM/PM 분리를 뒷받침할 때만 `true`) | — |\n| `Catalog` | `ingredients: list[Ingredient]`, `rules: list[Rule]` | — |
 
 피부 타입 값은 `dry`(건성), `oily`(지성), `combination`(복합성), `dehydrated_oily`(수부지), `sensitive`(민감성)입니다. `None`은 초기 미선택 상태입니다. 카탈로그 성분 ID와 규칙의 성분 ID 참조에는 아래의 검증 기준을 적용합니다. 그 밖의 문자열은 기존대로 앞뒤 공백 제거 후 유효성 및 필수값을 확인하고, 주요 성분은 최소 한 개를 선택하는 것을 제안합니다. 성분 ID 및 제품 ID는 각각 고유합니다. 성분 선택 중복과 순서만 뒤집힌 조합 규칙의 중복은 오류로 처리합니다. 같은 이름의 제품도 등록할 수 있습니다. 식별은 제품 ID로 하고, 화면에서 동명 제품은 `이름 (ID)`로 구분합니다.
 
@@ -30,7 +30,7 @@
 ### 카탈로그 데이터 검증 · 팀 합의
 
 - `ingredients.json`과 `rules.json`은 UTF-8 JSON 배열입니다. 성분 배열은 한 개 이상이어야 하며, 규칙 배열은 `[]`일 수 있습니다. JSON 객체 키 중복 및 비표준 숫자 값 `NaN`, `Infinity`, `-Infinity`는 오류입니다.
-- 성분, 규칙, 중첩된 시간대 및 피부 타입 판정에는 위 타입별 필수·선택 필드와 자료형, 허용값을 적용합니다. 미정의 필드와 공백으로만 구성된 필수 문자열은 오류입니다. 피부 타입 근거가 없는 키는 생략하며 `skin_fit: {}`도 정상입니다. 권장 시간대 근거가 없으면 `preferred_times: []`를 사용합니다.
+- 성분, 규칙, 중첩된 시간대 및 피부 타입 판정에는 위 타입별 필수·선택 필드와 자료형, 허용값을 적용합니다. `Rule.placement`는 선택 객체이며, 존재하면 `separate_times` 불리언만 허용합니다. 미정의 필드와 공백으로만 구성된 필수 문자열은 오류입니다. 피부 타입 근거가 없는 키는 생략하며 `skin_fit: {}`도 정상입니다. 권장 시간대 근거가 없으면 `preferred_times: []`를 사용합니다.
 - 성분 ID는 영문 소문자와 숫자로 이루어진 단어를 하이픈으로 연결하는 kebab-case(`[a-z0-9]+(?:-[a-z0-9]+)*`)로 씁니다. 성분 ID와 규칙의 성분 ID 참조는 입력값 그대로 검증합니다. 앞뒤 공백, 형식 위반 및 성분 ID 중복은 오류이며 ID 자동 보정이나 정규화는 하지 않습니다.
 - `name`에는 한글 대표명을 기록합니다. 선택 필드 `aliases`에는 검증된 영문명과 동일 성분의 별칭을 기록할 수 있습니다. `category`는 기존 문자열 필드를 사용합니다.
 - 규칙의 `pair`에는 카탈로그에 존재하는 서로 다른 성분 ID 두 개가 필요합니다. 같은 성분을 두 번 참조하거나 이미 등록한 쌍을 같은 순서 또는 역순으로 다시 쓰면 오류입니다.
@@ -50,8 +50,8 @@
 | `AnalysisResult` | `pairs: PairResult`, `skin: SkinResult` |
 | `RoutineSlot` | `days: list[str]` (`mon`부터 `sun`), `time: str` (`am`, `pm`), `product_ids: list[str]` (사용 순서대로) |
 | `RoutineResult` | `slots: list[RoutineSlot]`, `unplaced_ids: list[str]`, `notes: list[str]` |
-| `Placement` | `days: list[str]`, `time: str`, `step: int` (1부터 시작) |
-| `SimulationResult` | `candidate: Product` (임시 ID), `pairs: PairResult` (후보와 관련된 행만), `skin_fit: ProductFit`, `placements: list[Placement]`, `summary: str` (`review_required`, `conditional`, `insufficient_data`), `notes: list[str]` |
+| `Placement` | `days: list[str]`, `time: str`, `step: int` (1부터 시작) |\n| `InformationGap` | `type: str`, `product_ids: list[str]`, 필요 시 `ingredient_ids: list[str]`, `message: str` |
+| `SimulationResult` | `candidate: Product` (임시 ID), `pairs: PairResult` (후보 관련만), `existing_pairs: PairResult` (기존 제품끼리), `skin_fit: ProductFit`, `placements: list[Placement]`, `information_gaps: list[InformationGap]`, `summary: str` (`review_required`, `conditional`, `insufficient_data`), `notes: list[str]` |
 
 ### 분석 입력과 반환 · DEC-003
 
@@ -71,14 +71,14 @@
 | 제품 종류와 표시 순서 | 두 입력 탭은 `toner`(토너), `serum`(세럼), `cream`(크림), `mask`(마스크), `other`(기타)를 공통 읽기 전용 목록으로 사용합니다. 이 순서를 기본 표시 순서로 적용하고, 같은 종류는 기존 제품 ID 순으로 표시합니다. 종류 순서 자체에는 사용 순서를 뒷받침하는 근거가 없습니다. |
 | 시간대 근거 | 출처의 적용 조건이 맞는 권장 시간대만 후보로 사용합니다. 근거가 있는 성분들의 시간대 교집합을 적용하고, 근거가 없는 성분은 정보 부족으로 안내합니다. 교집합이 비면 이유를 기록하고 미배치합니다. 충돌을 피하기 위해 확인된 권장 시간대를 벗어나지 않습니다. |
 | 기본 배치 | 적용 가능한 시간대 근거가 전혀 없는 제품은 아침과 저녁을 모두 기본 배치 대상으로 표시합니다. 상위 제약을 적용한 뒤 남은 시간대에 배치하고 «기본 배치(시간대 근거 없음)»로 안내합니다. 두 시간대 표시는 하루 두 번 사용 권장이 아닙니다. |
-| 충돌·주의 | 충돌 제품은 같은 시간대를 공유할 수 없습니다. 근거 범위 내에서 분리할 수 없으면 미배치 사유를 남깁니다. 주의는 규칙의 근거와 적용 조건이 시간대 분리를 뒷받침할 때 가능한 범위에서 분리합니다. 분리할 수 없어 같은 시간대에 남거나 다른 종류의 주의가 있으면 해당 조합의 안내를 표시합니다. 자유 서술 `fix`에서 배치 제약을 자동 추론하지 않습니다. |
-| 배치 우선순위 | 충돌 분리 → 성분 시간대 근거 → 주의 분리 → 기본 배치. 유효 슬롯이 없으면 `unplaced_ids`와 `notes`로 제품과 이유를 반환합니다. 기본 배치와 주의 안내는 기존 `notes`에서 전달합니다. |
+| 충돌·주의 | 충돌 제품은 같은 시간대를 공유할 수 없습니다. 근거 범위 내에서 분리할 수 없으면 미배치 사유를 남깁니다. 주의는 `Rule.placement.separate_times=true`인 경우에만 시간대 분리를 선호합니다. 이 제약은 충돌과 달리 제품 배치를 막지 않으며, 가능한 경우 분리하고 불가능하면 함께 배치하면서 안내합니다. `placement`가 없거나 `false`이면 시간대 분리 제약을 적용하지 않습니다. 자유 서술 `fix`에서 배치 제약을 자동 추론하지 않습니다. |
+| 배치 우선순위 | 충돌을 만족하는 배치 중 배치 제품 수를 최대화합니다. 같은 수이면 제품별 제약 수가 큰 순서로 탐색하고, 남는 동률은 제품 ID 사전순으로 결정합니다. 그 안에서 시간대 근거를 지키고 `separate_times=true`인 주의 분리 수를 최대화합니다. 주의만으로 제품을 미배치하지 않습니다. |
 | 요일·빈도 | 검토된 근거가 있을 때 해당 조건으로 요일을 표시합니다. 근거가 없으면 `days: []`로 반환하며 «요일 구분 없음 · 사용 빈도는 제품 안내를 따르세요»와 함께 시간대 및 순서만 표시합니다. 빈 배열에서 매일 사용이나 사용 횟수를 추론하지 않습니다. |
 
 ## 구매 시뮬레이션 기준 · DEC-005
 
 - 후보 관련 `pairs.matches`에 `conflict`가 있거나 후보의 `skin_fit.status`가 `unsuitable`이면 `review_required`입니다. 그 외에 후보 관련 `caution`이 있으면 `conditional`, 나머지는 `insufficient_data`입니다. 안전이나 구매 가능을 뜻하는 판정값은 두지 않습니다.
-- 확인된 판정을 우선하되, 미등록 조합·피부 적합성 정보 부족·루틴 위치 미확인 등은 종합 판정과 별도로 표시합니다. 기존 보유 제품끼리의 판정은 분석 결과와 구분해 안내하며 후보의 종합 판정이나 `SimulationResult.pairs`에 포함하지 않습니다.
+- 확인된 판정을 우선하되, 미등록 조합·피부 적합성 정보 부족·루틴 위치 미확인 등은 `information_gaps`로 종합 판정과 별도로 표시합니다. 후보 관련 행만 `pairs`에, 기존 보유 제품끼리의 행은 `existing_pairs`에 반환합니다. 기존 제품 간 문제는 후보 종합 판정에 영향을 주지 않습니다.
 - 피부 타입 미선택 시 FE2는 내 화장대의 피부 타입 선택을 안내하며 시뮬레이션을 호출하지 않습니다. 직접 호출 시 `ValueError`입니다.
 - 현재 입력과 사용자 상태에 유효한 미리보기라면 세 판정 모두 구매 확정을 허용합니다. `review_required`에서만 추가 확인창을 열고, 취소하면 저장을 호출하지 않습니다.
 
@@ -105,7 +105,7 @@ FE와 BE는 같은 Python 프로세스에서 딕셔너리와 리스트를 전달
 | 카탈로그 파일 누락, 읽기·쓰기 실패 | `OSError` 계열. 사용자 파일 최초 미생성만 정상 초기 상태입니다. | 사용자용 실패 메시지를 표시합니다. 저장 실패 시 기존 상태를 보존하고, 시작 시 데이터 로드가 실패하면 해당 데이터에 의존하는 동작을 막습니다. |
 | 정상 빈 상태 | 빈 제품 목록의 궁합 결과와 제품 적합성 목록은 비어 있습니다. 피부 타입을 선택했으면 해당 타입의 권장 성분을 반환합니다. 루틴은 빈 슬롯과 미배치 목록을 반환합니다. | 보유 제품 없음, 등록된 규칙 없음, 데이터 부족을 맥락에 맞게 표시합니다. |
 
-저장 함수는 이전 파일을 먼저 지우지 않습니다. 새 내용을 같은 폴더의 임시 파일에 기록한 후 교체하는 방법을 권장합니다. 성공 반환 전에는 FE가 보유 목록을 확정하지 않습니다. 후보 입력 또는 사용자 상태 변경 시 FE2가 이전 미리보기를 무효화하고 다시 비교하도록 안내합니다.
+저장 함수는 이전 파일을 먼저 지우지 않습니다. 새 내용을 같은 폴더의 임시 파일에 기록한 후 교체하는 방법을 권장합니다. 성공 반환 전에는 FE가 보유 목록을 확정하지 않습니다. 후보 입력 또는 사용자 상태 변경 시 FE2가 이전 미리보기를 무효화하고 다시 비교하도록 안내합니다. 확정 중에는 중복 클릭을 막고, 확정 성공 시 미리보기를 무효화합니다. 저장 실패(`OSError`) 시 입력·상태·파일을 보존하며, 입력과 상태가 바뀌지 않았다면 같은 미리보기로 재시도할 수 있습니다. 이 미리보기 유효성·중복 클릭 제어는 FE2/앱 책임이며 BE2는 미리보기 상태를 저장하지 않습니다.
 
 ## 탭 생성과 사용자 상태 · 팀 협의용 초안
 
