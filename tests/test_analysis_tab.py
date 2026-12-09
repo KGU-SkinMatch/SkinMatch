@@ -1,6 +1,33 @@
 import unittest
 
-from src.frontend.analysis_tab import _format_routine_preview, _format_routine_rows
+from src.frontend.analysis_tab import _build_matrix_model, _build_pair_cards, _format_routine_preview, _format_routine_rows
+
+
+class MatrixDisplayTest(unittest.TestCase):
+    def test_warn_filter_prioritization_and_guidance_cell(self):
+        products = [{"id": pid} for pid in "abcd"]
+        pairs = {"matches": [
+            {"product_ids": ["b", "c"], "rule": {"level": "caution"}},
+            {"product_ids": ["c", "d"], "rule": {"level": "caution", "conditions": "도입기"}},
+        ]}
+        model = _build_matrix_model(products, pairs, {frozenset("ab")})
+        self.assertEqual([item["id"] for item in model["products"]], list("bcda"))
+        self.assertEqual(model["cells"]["a", "b"], ("미확인\n참고 안내", "guide"))
+        self.assertEqual(model["cells"]["d", "c"], ("주의 · 조건 확인", "warn"))
+        filtered = _build_matrix_model(products, pairs, caution_only=True)
+        self.assertEqual([item["id"] for item in filtered["products"]], list("bcd"))
+        self.assertEqual(filtered["cells"]["b", "d"], ("", "diag"))
+        self.assertEqual(_build_matrix_model(products, {}, caution_only=True)["products"], [])
+
+    def test_cards_preserve_long_names_and_condition_text(self):
+        name = "긴 제품명 " * 10
+        condition = "사용 조건을 확인하세요. " * 6
+        cards = _build_pair_cards({"matches": [{
+            "product_ids": ["a", "b"],
+            "rule": {"level": "caution", "conditions": condition},
+        }]}, {"a": name, "b": name}, {}, set())
+        self.assertEqual(cards[0]["title"], f"{name} × {name}")
+        self.assertEqual(cards[0]["solution"], condition)
 
 
 class RoutineDisplayTest(unittest.TestCase):

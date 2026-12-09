@@ -898,7 +898,7 @@ def create_purchase_tab(
         text_widget.insert("end", "\n")
 
         placements = result.get("placements", [])
-        text_widget.insert("end", f"5. 예상 루틴 위치 ({len(placements)}건)\n", "h1")
+        text_widget.insert("end", f"5. 기본 시간대 배치 ({len(placements)}건) · 주간 설정 미반영\n", "h1")
         if not placements:
             text_widget.insert("end", f"  - {_NO_PLACEMENT_TEXT}\n\n", "muted")
         else:
@@ -1317,7 +1317,7 @@ def create_purchase_tab(
         place_box.grid(row=0, column=1, sticky="nsew", padx=(4, 0))
         tk.Label(
             place_box,
-            text="예상 루틴 위치",
+            text="기본 시간대 배치 · 주간 설정 미반영",
             bg=_COLORS["mini_bg"],
             fg=_COLORS["primary"],
             font=(_FONT_FAMILY, 9, "bold"),

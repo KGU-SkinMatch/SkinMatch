@@ -13,6 +13,8 @@ from src.backend.routine import build_routine
 from src.backend.simulation import simulate_purchase
 from src.backend.storage import add_product, load_user_state, set_skin_type
 from src.frontend.app import SkinMatchApp
+from src.frontend.vanity_tab import _RoundButton
+from src.backend.weekly_routine import load_preferences, save_preferences
 
 
 def product(identifier, *ingredients):
@@ -119,11 +121,18 @@ class GuidanceGuiTest(unittest.TestCase):
         app = SkinMatchApp(self.root, save_path=self.path)
         self.root.deiconify()
         self.root.update()
-        _, analysis, purchase = (app.notebook.nametowidget(name) for name in app.notebook.tabs())
+        vanity, analysis, purchase = (app.notebook.nametowidget(name) for name in app.notebook.tabs())
         app.notebook.select(analysis)
         self.click(analysis, "분석하기")
         self.assertIn("주의 · 조건 확인", self.text(analysis))
         self.assertIn("가벼운 보습제 선택", self.text(analysis))
+        filter_button = next(
+            w for w in widgets(analysis) if isinstance(w, ttk.Button) and w.cget("text") == "주의 조합만"
+        )
+        filter_button.invoke()
+        self.root.update()
+        self.assertIn("조합 판정 목록 (1건", self.text(analysis))
+        self.assertIn("주의 · 조건 확인", self.text(analysis))
         app.notebook.select(purchase)
         name, search = [w for w in widgets(purchase) if type(w) is tk.Entry]
         name.insert(0, "비타민 C 후보")
@@ -148,8 +157,35 @@ class GuidanceGuiTest(unittest.TestCase):
         self.root.update()
         self.assertNotIn("사용 조건 확인 1건", self.text(purchase))
         self.click(purchase, "시뮬레이션")
+        with patch("src.backend.storage.os.replace", side_effect=OSError("test replace failure")):
+            self.click(purchase, "구매 확정")
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertIn("사용 조건 확인 1건", self.text(purchase))
+
+        removed = state["products"][1]["id"]
+        save_preferences({removed: {"time": "pm"}}, self.path)
+        app.notebook.select(vanity)
+        self.root.update()
+        card = next(w for w in widgets(vanity) if getattr(w, "product_id", None) == removed)
+        card.event_generate("<Button-1>")
+        self.root.update()
+        delete = next(w for w in widgets(vanity) if isinstance(w, _RoundButton) and w.text == "선택 삭제")
+        self.assertTrue(delete.enabled)
+        with patch("src.frontend.vanity_tab.messagebox.askyesno", return_value=True):
+            with patch("src.backend.storage.os.replace", side_effect=OSError("test replace failure")):
+                delete.invoke()
+            self.assertEqual(self.path.read_bytes(), before)
+            self.assertIn("사용 조건 확인 1건", self.text(purchase))
+            delete.invoke()
+        self.root.update()
+        self.assertNotIn(removed, [p["id"] for p in app.app_state.get_state()["products"]])
+        self.assertNotIn("사용 조건 확인 1건", self.text(purchase))
+        self.assertNotIn("조합 판정 목록", self.text(analysis))
+        self.assertEqual(load_preferences(self.path), {removed: {"time": "pm"}})
+        app.notebook.select(purchase)
+        self.click(purchase, "시뮬레이션")
         self.click(purchase, "구매 확정")
-        self.assertEqual(len(load_user_state(save_path=self.path)["products"]), 3)
+        self.assertEqual(len(load_user_state(save_path=self.path)["products"]), 2)
 
     def test_missing_guidance_does_not_stop_app(self):
         with patch("src.frontend.app.load_guidance", side_effect=FileNotFoundError), patch(
