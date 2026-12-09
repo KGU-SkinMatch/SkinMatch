@@ -10,6 +10,7 @@ _SKIN_TYPES = {"dry", "oily", "combination", "dehydrated_oily", "sensitive"}
 _FIT_STATUSES = {"recommended", "unsuitable", "neutral"}
 _TIMES = {"am", "pm"}
 _RULE_LEVELS = {"conflict", "caution"}
+_RULE_PLACEMENT_FIELDS = {"separate_times"}
 
 
 def load_catalog(content_dir: Path | None = None) -> dict:
@@ -145,7 +146,12 @@ def _validate_rules(rules: list, ingredient_ids: set[str], filename: str) -> Non
     seen = set()
     for index, rule in enumerate(rules):
         location = f"{filename}[{index}]"
-        _require_fields(rule, location, {"pair", "level", "reason", "fix", "source"})
+        _require_fields(rule, location, {"pair", "level", "reason", "fix", "source"}, {"placement"})
+        if "placement" in rule:
+            placement = rule["placement"]
+            _require_fields(placement, f"{location}.placement", _RULE_PLACEMENT_FIELDS)
+            if not isinstance(placement["separate_times"], bool):
+                raise ValueError(f"{location}.placement.separate_times: expected a boolean")
         pair = rule["pair"]
         if not isinstance(pair, list) or len(pair) != 2:
             raise ValueError(f"{location}.pair: expected two ingredient IDs")
